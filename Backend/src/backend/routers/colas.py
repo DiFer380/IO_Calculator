@@ -15,7 +15,14 @@ MODELOS = {
 
 @router.post("")
 def resolver_colas(datos: ColasRequest):
+    if datos.lamda <= 0 or datos.mu <= 0:
+        raise HTTPException(status_code=400, detail="λ y μ deben ser mayores que cero.")
+
     servidores = datos.servidores if datos.modelo == "mms" else 1
+
+    if datos.modelo == "mms" and (servidores is None or servidores < 1):
+        raise HTTPException(status_code=400, detail="El modelo M/M/S requiere al menos un servidor.")
+
     rho = calcular_rho(datos.lamda, datos.mu, servidores)
 
     if datos.modelo != "mm1n":
@@ -25,4 +32,8 @@ def resolver_colas(datos: ColasRequest):
             raise HTTPException(status_code=400, detail=str(err))
 
     funcion = MODELOS[datos.modelo]
-    return funcion(datos, rho)
+
+    try:
+        return funcion(datos, rho)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
