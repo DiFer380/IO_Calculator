@@ -241,8 +241,24 @@ select:focus-visible,
 
 .selector-modelo {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  overflow-x: auto;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+.selector-modelo::-webkit-scrollbar {
+  height: 8px;
+}
+
+.selector-modelo::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.selector-modelo::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
 }
 
 .chip-modelo {
@@ -254,6 +270,7 @@ select:focus-visible,
   font-weight: 500;
   color: var(--text-muted);
   cursor: pointer;
+  flex-shrink: 0;
   transition: all 0.15s ease;
 }
 

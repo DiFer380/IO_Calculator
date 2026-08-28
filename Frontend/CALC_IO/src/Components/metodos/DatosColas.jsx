@@ -2,11 +2,16 @@ import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
 
 const modelos = [
-  { key: 'mm1', nombre: 'M/M/1' },
-  { key: 'mm1n', nombre: 'M/M/1/N' },
+{ key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
+  { key: 'mms', nombre: 'M/M/S' },                                          // Fuente infinita, cola infinita, servidor múltiple
+  { key: 'mm1n', nombre: 'M/M/1/N' },                                       // Fuente infinita, cola finita, servidor simple
+  { key: 'mmsk', nombre: 'M/M/S/K (Población infinita)' },                  // Fuente infinita, cola finita, servidor múltiple
+  { key: 'mm1k_poblacion', nombre: 'M/M/1/K' },                             // Fuente finita, cola finita, servidor simple
+  { key: 'mmsk_poblacion', nombre: 'M/M/S/K (Población finita)' },          // Fuente finita, cola finita, servidor múltiple
   { key: 'mg1', nombre: 'M/G/1' },
   { key: 'md1', nombre: 'M/D/1' },
-  { key: 'mms', nombre: 'M/M/S' },
+  { key: 'mek1', nombre: 'M/Ek/1' },                   // Erlang
+  { key: 'mds', nombre: 'M/D/S' },
 ]
 
 function DatosColas({ onCalcular }) {
