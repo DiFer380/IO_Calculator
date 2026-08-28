@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MensajeError, BotonCalcular, llamarApi } from '../ui/Formulario.jsx'
+import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
 
 const modelos = [
   { key: 'mm1', nombre: 'M/M/1' },
@@ -21,9 +21,15 @@ function DatosColas({ onCalcular }) {
 
   function validar() {
     if (!lambda || !mu) return 'Ingresa la tasa de llegada (λ) y la tasa de servicio (μ).'
+    if (Number.isNaN(parseNumero(lambda)) || Number.isNaN(parseNumero(mu))) {
+      return 'λ y μ deben ser un número o una fracción válida (ej. 60/13).'
+    }
     if (modelo === 'mms' && !servidores) return 'Ingresa el número de servidores.'
     if (modelo === 'mm1n' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
     if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
+    if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
+      return 'σ debe ser un número o una fracción válida (ej. 60/13).'
+    }
     return null
   }
 
@@ -35,11 +41,11 @@ function DatosColas({ onCalcular }) {
     try {
       const payload = {
         modelo,
-        lambda: Number(lambda),
-        mu: Number(mu),
+        lambda: parseNumero(lambda),
+        mu: parseNumero(mu),
         servidores: servidores ? Number(servidores) : undefined,
         capacidad: capacidad ? Number(capacidad) : undefined,
-        sigma: sigma ? Number(sigma) : undefined,
+        sigma: sigma ? parseNumero(sigma) : undefined,
       }
       onCalcular(await llamarApi('http://localhost:8000/api/colas', payload))
     } catch (err) {
@@ -67,11 +73,23 @@ function DatosColas({ onCalcular }) {
       <div className="grid-campos">
         <label className="campo">
           <span>λ — tasa de llegada</span>
-          <input type="number" value={lambda} onChange={(e) => setLambda(e.target.value)} placeholder="clientes / periodo" />
+          <input
+            type="text"
+            inputMode="decimal"
+            value={lambda}
+            onChange={(e) => setLambda(e.target.value)}
+            placeholder="ej. 4.5 ó 60/13"
+          />
         </label>
         <label className="campo">
           <span>μ — tasa de servicio</span>
-          <input type="number" value={mu} onChange={(e) => setMu(e.target.value)} placeholder="clientes / periodo" />
+          <input
+            type="text"
+            inputMode="decimal"
+            value={mu}
+            onChange={(e) => setMu(e.target.value)}
+            placeholder="ej. 6 ó 60/13"
+          />
         </label>
 
         {modelo === 'mms' && (
@@ -89,7 +107,13 @@ function DatosColas({ onCalcular }) {
         {modelo === 'mg1' && (
           <label className="campo">
             <span>σ — desv. estándar del servicio</span>
-            <input type="number" value={sigma} onChange={(e) => setSigma(e.target.value)} />
+            <input
+              type="text"
+              inputMode="decimal"
+              value={sigma}
+              onChange={(e) => setSigma(e.target.value)}
+              placeholder="ej. 0.8 ó 4/5"
+            />
           </label>
         )}
       </div>

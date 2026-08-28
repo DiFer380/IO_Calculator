@@ -15,6 +15,24 @@ export function EstadoVacio({ texto }) {
   return <div className="resultado-vacio">{texto}</div>
 }
 
+//aceptar normales, decimales o escribirlos como fracción
+export function parseNumero(valor) {
+  if (typeof valor === 'number') return valor
+  const texto = String(valor).trim()
+  if (!texto) return NaN
+
+  const partes = texto.split('/')
+  if (partes.length === 2) {
+    const numerador = Number(partes[0])
+    const denominador = Number(partes[1])
+    if (Number.isNaN(numerador) || Number.isNaN(denominador) || denominador === 0) return NaN
+    return numerador / denominador
+  }
+  if (partes.length > 2) return NaN
+
+  return Number(texto)
+}
+
 export async function llamarApi(endpoint, payload) {
   const res = await fetch(endpoint, {
     method: 'POST',
