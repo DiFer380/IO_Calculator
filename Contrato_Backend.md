@@ -6,7 +6,6 @@ frontend espera `{ "detail": "mensaje legible" }` con un status ≠ 2xx (lo lee
 Ese es el único formato de error que el front sabe interpretar — cualquier
 endpoint que agregues debe devolver errores en esa forma.
 
----
 
 ## 1. Teoría de Colas — `POST /api/colas`
 
