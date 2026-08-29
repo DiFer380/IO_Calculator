@@ -24,7 +24,7 @@ function ResultadoColas({ data }) {
         {metricas.map(([key, valor]) => (
           <div className="tarjeta" key={key}>
             <span className="tarjeta-label">{etiquetas[key]}</span>
-            <span className="tarjeta-valor">{typeof valor === 'number' ? valor.toFixed(4) : valor}</span>
+            <span className="tarjeta-valor">{typeof valor === 'number' ? valor : valor}</span>
           </div>
         ))}
       </div>

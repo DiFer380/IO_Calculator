@@ -18,6 +18,7 @@ function DatosColas({ onCalcular }) {
   const [modelo, setModelo] = useState('mm1')
   const [lambda, setLambda] = useState('')
   const [mu, setMu] = useState('')
+  const [deci, setDeci] = useState('4')
   const [servidores, setServidores] = useState('')
   const [capacidad, setCapacidad] = useState('')
   const [sigma, setSigma] = useState('')
@@ -48,6 +49,7 @@ function DatosColas({ onCalcular }) {
         modelo,
         lambda: parseNumero(lambda),
         mu: parseNumero(mu),
+        decimales: parseNumero(deci),
         servidores: servidores ? Number(servidores) : undefined,
         capacidad: capacidad ? Number(capacidad) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
@@ -124,7 +126,18 @@ function DatosColas({ onCalcular }) {
       </div>
 
       <MensajeError mensaje={error} />
-      <BotonCalcular cargando={cargando} onClick={calcular} />
+      <div className='deci-container'>
+        <BotonCalcular cargando={cargando} onClick={calcular}  />
+        <label className="campo">
+            <span>No. de Decimales</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={deci}
+              onChange={(e) => setDeci(e.target.value)}
+            />
+        </label>
+      </div>
     </div>
   )
 }
