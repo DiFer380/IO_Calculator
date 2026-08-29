@@ -14,57 +14,59 @@ def calcular(datos, rho: float) -> dict:
     wq = lq / lamda
     w = wq + 1 / mu
 
-    terminos_suma = " + ".join(f"({r:.4f})^{n}/{n}!" for n in range(s))
+    decimales = datos.decimales
+
+    terminos_suma = " + ".join(f"({r:.{decimales}f})^{n}/{n}!" for n in range(s))
 
     pasos = [
         {
             "titulo": "Verificar estabilidad",
             "formula": "ρ = λ / (Sμ)",
             "sustitucion": f"ρ = {lamda} / ({s} × {mu})",
-            "resultado": f"ρ = {rho:.4f} (estable)",
+            "resultado": f"ρ = {rho:.{decimales}f} (estable)",
         },
         {
             "titulo": "Probabilidad de sistema vacío (P0)",
             "formula": "P0 = 1 / [ Σ (λ/μ)ⁿ/n!, n=0..S-1  +  (1/S!)(λ/μ)^S · 1/(1-ρ) ]",
             "sustitucion": (
-                f"P0 = 1 / [ {terminos_suma} + (1/{s}!)({r:.4f})^{s} × 1/(1-{rho:.4f}) ]"
+                f"P0 = 1 / [ {terminos_suma} + (1/{s}!)({r:.{decimales}f})^{s} × 1/(1-{rho:.{decimales}f}) ]"
             ),
-            "resultado": f"P0 = {p0:.4f}",
+            "resultado": f"P0 = {p0:.{decimales}f}",
         },
         {
             "titulo": "Clientes en cola (Lq)",
             "formula": "Lq = P0 (λ/μ)^S ρ / (S! (1-ρ)²)",
             "sustitucion": (
-                f"Lq = {p0:.4f} × ({r:.4f})^{s} × {rho:.4f} / ({s}! × (1-{rho:.4f})²)"
+                f"Lq = {p0:.{decimales}f} × ({r:.{decimales}f})^{s} × {rho:.{decimales}f} / ({s}! × (1-{rho:.{decimales}f})²)"
             ),
-            "resultado": f"Lq = {lq:.4f}",
+            "resultado": f"Lq = {lq:.{decimales}f}",
         },
         {
             "titulo": "Clientes en el sistema (L)",
             "formula": "L = Lq + λ/μ",
-            "sustitucion": f"L = {lq:.4f} + {r:.4f}",
-            "resultado": f"L = {l:.4f}",
+            "sustitucion": f"L = {lq:.{decimales}f} + {r:.{decimales}f}",
+            "resultado": f"L = {l:.{decimales}f}",
         },
         {
             "titulo": "Tiempo en cola (Wq)",
             "formula": "Wq = Lq / λ",
-            "sustitucion": f"Wq = {lq:.4f} / {lamda}",
-            "resultado": f"Wq = {wq:.4f}",
+            "sustitucion": f"Wq = {lq:.{decimales}f} / {lamda}",
+            "resultado": f"Wq = {wq:.{decimales}f}",
         },
         {
             "titulo": "Tiempo en el sistema (W)",
             "formula": "W = Wq + 1/μ",
-            "sustitucion": f"W = {wq:.4f} + 1/{mu}",
-            "resultado": f"W = {w:.4f}",
+            "sustitucion": f"W = {wq:.{decimales}f} + 1/{mu}",
+            "resultado": f"W = {w:.{decimales}f}",
         },
     ]
 
     return {
-        "rho": rho,
-        "l": l,
-        "lq": lq,
-        "w": w,
-        "wq": wq,
-        "p0": p0,
-        "pasos": pasos,
+        "rho": round(rho, decimales),
+        "l": round(l, decimales),
+        "lq": round(lq, decimales),
+        "w": round(w, decimales),
+        "wq": round(wq, decimales),
+        "p0": round(p0, decimales),
+        "pasos": pasos
     }
