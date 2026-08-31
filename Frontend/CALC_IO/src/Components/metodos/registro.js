@@ -1,4 +1,5 @@
 import DatosColas from './DatosColas.jsx'
+import PanelProbabilidad from '../PanelProbabilidad.jsx'
 import ResultadoColas from './ResultadoColas.jsx'
 import DatosCPMPERT from './DatosCPMPERT.jsx'
 import ResultadoCPMPERT from './ResultadoCPMPERT.jsx'
@@ -44,5 +45,6 @@ export const metodos = [
     simbolo: 'λ',
     Datos: DatosColas,
     Resultado: ResultadoColas,
+    PanelExtra: PanelProbabilidad,
   },
 ]

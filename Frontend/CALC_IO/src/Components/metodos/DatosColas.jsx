@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
 
 const modelos = [
-{ key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
+  { key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
   { key: 'mms', nombre: 'M/M/S' },                                          // Fuente infinita, cola infinita, servidor múltiple
-  { key: 'mm1n', nombre: 'M/M/1/N' },                                       // Fuente infinita, cola finita, servidor simple
-  { key: 'mmsk', nombre: 'M/M/S/K (Población infinita)' },                  // Fuente infinita, cola finita, servidor múltiple
-  { key: 'mm1k_poblacion', nombre: 'M/M/1/K' },                             // Fuente finita, cola finita, servidor simple
-  { key: 'mmsk_poblacion', nombre: 'M/M/S/K (Población finita)' },          // Fuente finita, cola finita, servidor múltiple
+  { key: 'mm1k', nombre: 'M/M/1/k' },                                       // Fuente infinita, cola finita, servidor simple
+  { key: 'mmsk', nombre: 'M/M/S/K' },                  // Fuente infinita, cola finita, servidor múltiple
+  { key: 'mm1k_ff', nombre: 'M/M/1/K_FF' },                             // Fuente finita, cola finita, servidor simple
+  { key: 'mmsk_ff', nombre: 'M/M/S/K_FF' },          // Fuente finita, cola finita, servidor múltiple
   { key: 'mg1', nombre: 'M/G/1' },
   { key: 'md1', nombre: 'M/D/1' },
   { key: 'mek1', nombre: 'M/Ek/1' },                   // Erlang
@@ -21,6 +21,8 @@ function DatosColas({ onCalcular }) {
   const [deci, setDeci] = useState('4')
   const [servidores, setServidores] = useState('')
   const [capacidad, setCapacidad] = useState('')
+  const [tamanoPoblacion, setTamanoPoblacion] = useState('')
+  const [ordenErlang, setOrdenErlang] = useState('')
   const [sigma, setSigma] = useState('')
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
@@ -31,7 +33,7 @@ function DatosColas({ onCalcular }) {
       return 'λ y μ deben ser un número o una fracción válida (ej. 60/13).'
     }
     if (modelo === 'mms' && !servidores) return 'Ingresa el número de servidores.'
-    if (modelo === 'mm1n' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
+    if (modelo === 'mm1k' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
     if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
     if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
       return 'σ debe ser un número o una fracción válida (ej. 60/13).'
@@ -51,7 +53,9 @@ function DatosColas({ onCalcular }) {
         mu: parseNumero(mu),
         decimales: parseNumero(deci),
         servidores: servidores ? Number(servidores) : undefined,
-        capacidad: capacidad ? Number(capacidad) : undefined,
+        capacidad_sistema: capacidad ? Number(capacidad) : undefined,
+        tamano_poblacion: tamanoPoblacion ? Number(tamanoPoblacion) : undefined,
+        orden_erlang: ordenErlang ? Number(ordenErlang) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
       }
       onCalcular(await llamarApi('http://localhost:8000/api/colas', payload))
@@ -105,9 +109,9 @@ function DatosColas({ onCalcular }) {
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
           </label>
         )}
-        {modelo === 'mm1n' && (
+        {modelo === 'mm1k' && (
           <label className="campo">
-            <span>N — capacidad del sistema</span>
+            <span>K — capacidad del sistema</span>
             <input type="number" value={capacidad} onChange={(e) => setCapacidad(e.target.value)} />
           </label>
         )}

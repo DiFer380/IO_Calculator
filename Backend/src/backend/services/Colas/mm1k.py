@@ -1,29 +1,29 @@
 def calcular(datos, rho: float) -> dict:
-    lamda, mu, k = datos.lamda, datos.mu, datos.capacidad
+    lamda, mu, k = datos.lamda, datos.mu, datos.capacidad_sistema
 
     if k is None or k < 1:
-        raise ValueError("El modelo M/M/1/N requiere una capacidad N mayor o igual a 1.")
+        raise ValueError("El modelo M/M/1/K requiere una capacidad N mayor o igual a 1.")
 
     caso_unitario = abs(rho - 1) < 1e-9
 
     if caso_unitario:
         p0 = 1 / (k + 1)
-        pn = p0
+        pn = [p0]
         l = k / 2
     elif rho < 1:
         cola = 1 - rho ** (k + 1)
         p0 = (1 - rho) / cola
-        pn = p0 * rho**k
+        pn = [p0 * rho**k]
         l = rho / (1 - rho) - ((k + 1) * rho ** (k + 1)) / cola
     else:
         q = 1 / rho
         cola = 1 - q ** (k + 1)
         p0 = (rho - 1) * q ** (k + 1) / cola
-        pn = (1 - q) / cola
+        pn = [(1 - q) / cola]
         l = rho / (1 - rho) + (k + 1) / cola
 
     lq = l - (1 - p0)
-    lamda_efectiva = lamda * (1 - pn)
+    lamda_efectiva = lamda * (1 - pn[0])
     w = l / lamda_efectiva
     wq = lq / lamda_efectiva
 
@@ -50,7 +50,7 @@ def calcular(datos, rho: float) -> dict:
                 "titulo": "Probabilidad de rechazo (PN)",
                 "formula": "PN = 1 / (N + 1)",
                 "sustitucion": f"PN = 1 / ({k} + 1)",
-                "resultado": f"PN = {pn:.{decimales}f}",
+                "resultado": f"PN = {pn[0]:.{decimales}f}",
             },
             {
                 "titulo": "Clientes en el sistema (L)",
@@ -71,7 +71,7 @@ def calcular(datos, rho: float) -> dict:
                 "titulo": "Probabilidad de rechazo (PN)",
                 "formula": "PN = P0 · ρ^N",
                 "sustitucion": f"PN = {p0:.{decimales}f} · {rho:.{decimales}f}^{k}",
-                "resultado": f"PN = {pn:.{decimales}f}",
+                "resultado": f"PN = {pn[0]:.{decimales}f}",
             },
             {
                 "titulo": "Clientes en el sistema (L)",
@@ -91,7 +91,7 @@ def calcular(datos, rho: float) -> dict:
         {
             "titulo": "Tasa de llegada efectiva (λ̄)",
             "formula": "λ̄ = λ(1 - PN)",
-            "sustitucion": f"λ̄ = {lamda}(1 - {pn:.{decimales}f})",
+            "sustitucion": f"λ̄ = {lamda}(1 - {pn[0]:.{decimales}f})",
             "resultado": f"λ̄ = {lamda_efectiva:.{decimales}f}",
         },
         {
@@ -109,11 +109,28 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     return {
-        "rho": round(rho, decimales),
-        "l": round(l, decimales),
-        "lq": round(lq, decimales),
-        "w": round(w, decimales),
-        "wq": round(wq, decimales),
-        "p0": round(p0, decimales),
+        "modelo": "mm1",
+        "parametros": {
+            "lambda": lamda,
+            "mu": mu,
+            "servidores": None,
+            "capacidad_sistema": k,
+            "tamano_poblacion": None,
+            "orden_erlang": None,
+            "varianza_servicio": None,
+        },
+        "metricas": {
+            "rho": round(rho, decimales),
+            "P0": round(p0, decimales),
+            "L": round(l, decimales),
+            "Lq": round(lq, decimales),
+            "W": round(w, decimales),
+            "Wq": round(wq, decimales),
+            "lambda_efectiva": round(lamda_efectiva, decimales),
+            "probabilidad_sistema_lleno": None,
+            "probabilidad_espera": None,
+            "utilizacion_porcentual": round(rho * 100, decimales),
+        },
+        "distribucion_probabilidades": pn,
         "pasos": pasos
     }

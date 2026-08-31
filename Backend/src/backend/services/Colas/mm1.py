@@ -1,12 +1,18 @@
 def calcular(datos, rho: float) -> dict:
     lamda, mu = datos.lamda, datos.mu
+    decimales = datos.decimales
+    num_probabilidades = getattr(datos, "num_probabilidades", None) or 10
+
+    p0 = 1 - rho
     l = lamda / (mu - lamda)
     lq = (lamda**2) / (mu * (mu - lamda))
     w = 1 / (mu - lamda)
     wq = rho / (mu - lamda)
-    p0 = 1 - rho
 
-    decimales = datos.decimales
+    pn = [
+        {"n": n, "valor": round((1-rho) * rho**n, decimales)}
+        for n in range(num_probabilidades)
+    ]
 
     pasos = [
         {
@@ -45,14 +51,37 @@ def calcular(datos, rho: float) -> dict:
             "sustitucion": f"P0 = 1 - {rho:.{decimales}f}",
             "resultado": f"P0 = {p0:.{decimales}f}",
         },
+        {
+            "titulo": "Distribución de probabilidades",
+            "formula": "Pn = (1 - ρ) · ρⁿ",
+            "sustitucion": f"Pn = (1 - {rho:.{decimales}f}) · {rho:.{decimales}f}ⁿ",
+            "resultado": f"Calculado para n = 0 hasta {num_probabilidades - 1}",
+        },
     ]
 
     return {
-        "rho": round(rho, decimales),
-        "l": round(l, decimales),
-        "lq": round(lq, decimales),
-        "w": round(w, decimales),
-        "wq": round(wq, decimales),
-        "p0": round(p0, decimales),
+        "modelo": "mm1",
+        "parametros": {
+            "lambda": lamda,
+            "mu": mu,
+            "servidores": None,
+            "capacidad_sistema": None,
+            "tamano_poblacion": None,
+            "orden_erlang": None,
+            "varianza_servicio": None,
+        },
+        "metricas": {
+            "rho": round(rho, decimales),
+            "P0": round(p0, decimales),
+            "L": round(l, decimales),
+            "Lq": round(lq, decimales),
+            "W": round(w, decimales),
+            "Wq": round(wq, decimales),
+            "lambda_efectiva": None,
+            "probabilidad_sistema_lleno": None,
+            "probabilidad_espera": None,
+            "utilizacion_porcentual": round(rho * 100, decimales),
+        },
+        "distribucion_probabilidades": pn,
         "pasos": pasos
     }

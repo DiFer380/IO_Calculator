@@ -718,3 +718,71 @@ input[type='number'] {
 .deci-container .btn-calcular {
   align-self:flex-end;
 }
+
+.panel-probabilidad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-probabilidad__titulo {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panel-probabilidad__campos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--text);
+}
+
+.panel-probabilidad__campos select {
+  width: 60px;
+  padding: 8px 4px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.panel-probabilidad__campos input[type='number'] {
+  width: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+.panel-probabilidad__campos select:focus,
+.panel-probabilidad__campos input:focus {
+  border-color: var(--accent);
+}
+
+.panel-probabilidad small {
+  color: var(--critica);
+  background: var(--critica-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.panel-probabilidad strong {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-hover);
+}

@@ -4,17 +4,31 @@ from math import factorial
 def calcular(datos, rho: float) -> dict:
     lamda, mu, s = datos.lamda, datos.mu, datos.servidores
     r = lamda / mu
+    decimales = datos.decimales
+    num_probabilidades = getattr(datos, "num_probabilidades", None) or 10
 
     suma_finita = sum((r**n) / factorial(n) for n in range(s))
     termino_s = (r**s) / factorial(s) * (1 / (1 - rho))
     p0 = 1 / (suma_finita + termino_s)
+
+    pn = [
+        {
+            "n": n,
+            "valor": round(
+                p0 * (lamda / mu) ** n / factorial(n)
+                if n <= s
+                else p0 * (lamda / mu) ** n / (factorial(s) * s ** (n - s)),
+                decimales,
+            ),
+        }
+        for n in range(num_probabilidades)
+    ]
 
     lq = (p0 * (r**s) * rho) / (factorial(s) * (1 - rho) ** 2)
     l = lq + r
     wq = lq / lamda
     w = wq + 1 / mu
 
-    decimales = datos.decimales
 
     terminos_suma = " + ".join(f"({r:.{decimales}f})^{n}/{n}!" for n in range(s))
 
@@ -62,11 +76,28 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     return {
-        "rho": round(rho, decimales),
-        "l": round(l, decimales),
-        "lq": round(lq, decimales),
-        "w": round(w, decimales),
-        "wq": round(wq, decimales),
-        "p0": round(p0, decimales),
+        "modelo": "mm1",
+        "parametros": {
+            "lambda": lamda,
+            "mu": mu,
+            "servidores": s,
+            "capacidad_sistema": None,
+            "tamano_poblacion": None,
+            "orden_erlang": None,
+            "varianza_servicio": None,
+        },
+        "metricas": {
+            "rho": round(rho, decimales),
+            "P0": round(p0, decimales),
+            "L": round(l, decimales),
+            "Lq": round(lq, decimales),
+            "W": round(w, decimales),
+            "Wq": round(wq, decimales),
+            "lambda_efectiva": None,
+            "probabilidad_sistema_lleno": None,
+            "probabilidad_espera": None,
+            "utilizacion_porcentual": round(rho * 100, decimales),
+        },
+        "distribucion_probabilidades": pn,
         "pasos": pasos
     }

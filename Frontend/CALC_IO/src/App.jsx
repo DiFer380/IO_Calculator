@@ -18,6 +18,8 @@ function App() {
   }
 
   const metodoActivo = metodos[activeMethodIndex]
+  const resultadoActivo = resultados[activeMethodIndex] ?? null
+  const {PanelExtra} = metodoActivo
 
   return (
     <div className="calculadora">
@@ -47,6 +49,9 @@ function App() {
 
         <main className="calculadora-body">
           <DatosMetodo metodoActivo={activeMethodIndex} onCalcular={guardarResultado} />
+
+          {PanelExtra && <PanelExtra resultado={resultadoActivo} />}
+
           <Resultados metodoActivo={activeMethodIndex} resultado={resultados[activeMethodIndex] ?? null} />
         </main>
       </div>
