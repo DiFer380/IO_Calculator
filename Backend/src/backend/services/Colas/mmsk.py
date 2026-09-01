@@ -1,2 +1,109 @@
-def calcular():
-    return
+from math import factorial
+
+
+def calcular(datos, rho: float) -> dict:
+    lamda, mu, s, k = datos.lamda, datos.mu, datos.servidores, datos.capacidad_sistema
+    decimales = datos.decimales
+    num_probabilidades = getattr(datos, "num_probabilidades", None) or 10
+
+
+    suma_1 = sum((lamda / mu) ** n / factorial(n) for n in range(0, s + 1))
+    suma_2 = sum((lamda / (mu * s)) ** (n - s) for n in range(s + 1, k + 1))
+    p0 = 1 / (suma_1 + ((lamda / mu) ** s / factorial(s)) * suma_2)
+
+    
+    pn_raw = {}
+    for n in range(0, k + 1):
+        if n <= s:
+            pn_raw[n] = ((lamda / mu) ** n / factorial(n)) * p0
+        else:
+            pn_raw[n] = ((lamda / mu) ** n / (factorial(s) * s ** (n - s))) * p0
+
+    lq = (
+        (p0 * (lamda / mu) ** s * rho)
+        / (factorial(s) * (1 - rho) ** 2)
+        * (1 - rho ** (k - s) - (k - s) * rho ** (k - s) * (1 - rho))
+    )
+
+    suma_n_pn = sum(n * pn_raw[n] for n in range(0, s))
+    suma_pn = sum(pn_raw[n] for n in range(0, s))
+    l = suma_n_pn + lq + s * (1 - suma_pn)
+
+    lambda_efectiva = lamda * (1 - pn_raw[k])
+    w = l / lambda_efectiva
+    wq = lq / lambda_efectiva
+
+    tope = min(num_probabilidades, k + 1)
+    pn = [{"n": n, "valor": round(pn_raw[n], decimales)} for n in range(tope)]
+
+    pasos = [
+        {
+            "titulo": "Factor de utilización",
+            "formula": "ρ = λ / (S·μ)",
+            "sustitucion": f"ρ = {lamda} / ({s}·{mu})",
+            "resultado": f"ρ = {rho:.{decimales}f}",
+        },
+        {
+            "titulo": "Probabilidad de sistema vacío (P0)",
+            "formula": "P0 = 1 / [ Σ_{n=0}^{S} (λ/μ)ⁿ/n! + (λ/μ)^S/S! · Σ_{n=S+1}^{K} (λ/(μS))^(n-S) ]",
+            "sustitucion": f"P0 = 1 / [suma hasta S={s} + término hasta K={k}]",
+            "resultado": f"P0 = {p0:.{decimales}f}",
+        },
+        {
+            "titulo": "Clientes en cola (Lq)",
+            "formula": "Lq = [P0·(λ/μ)^S·ρ] / [S!·(1-ρ)²] · [1 - ρ^(K-S) - (K-S)ρ^(K-S)(1-ρ)]",
+            "sustitucion": f"Lq con S={s}, K={k}, ρ={rho:.{decimales}f}",
+            "resultado": f"Lq = {lq:.{decimales}f}",
+        },
+        {
+            "titulo": "Clientes en el sistema (L)",
+            "formula": "L = Σ n·Pn (n<S) + Lq + S·(1 - Σ Pn (n<S))",
+            "sustitucion": f"L = {suma_n_pn:.{decimales}f} + {lq:.{decimales}f} + {s}·(1 - {suma_pn:.{decimales}f})",
+            "resultado": f"L = {l:.{decimales}f}",
+        },
+        {
+            "titulo": "Tasa de llegada efectiva",
+            "formula": "λ̄ = λ·(1 - P_K)",
+            "sustitucion": f"λ̄ = {lamda}·(1 - {pn_raw[k]:.{decimales}f})",
+            "resultado": f"λ̄ = {lambda_efectiva:.{decimales}f}",
+        },
+        {
+            "titulo": "Tiempo en el sistema (W)",
+            "formula": "W = L / λ̄",
+            "sustitucion": f"W = {l:.{decimales}f} / {lambda_efectiva:.{decimales}f}",
+            "resultado": f"W = {w:.{decimales}f}",
+        },
+        {
+            "titulo": "Tiempo en cola (Wq)",
+            "formula": "Wq = Lq / λ̄",
+            "sustitucion": f"Wq = {lq:.{decimales}f} / {lambda_efectiva:.{decimales}f}",
+            "resultado": f"Wq = {wq:.{decimales}f}",
+        },
+    ]
+
+    return {
+        "modelo": "mmsk",
+        "parametros": {
+            "lambda": lamda,
+            "mu": mu,
+            "servidores": s,
+            "capacidad_sistema": k,
+            "tamano_poblacion": None,
+            "orden_erlang": None,
+            "varianza_servicio": None,
+        },
+        "metricas": {
+            "rho": round(rho, decimales),
+            "P0": round(p0, decimales),
+            "L": round(l, decimales),
+            "Lq": round(lq, decimales),
+            "W": round(w, decimales),
+            "Wq": round(wq, decimales),
+            "lambda_efectiva": round(lambda_efectiva, decimales),
+            "probabilidad_sistema_lleno": round(pn_raw[k], decimales),
+            "probabilidad_espera": None,
+            "utilizacion_porcentual": round(rho * 100, decimales),
+        },
+        "distribucion_probabilidades": pn,
+        "pasos": pasos,
+    }

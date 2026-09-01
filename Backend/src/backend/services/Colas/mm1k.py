@@ -109,7 +109,7 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     return {
-        "modelo": "mm1",
+        "modelo": "mm1k",
         "parametros": {
             "lambda": lamda,
             "mu": mu,

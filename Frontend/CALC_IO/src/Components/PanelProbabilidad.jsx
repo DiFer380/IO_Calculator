@@ -6,15 +6,17 @@ const modelosConProbabilidad = new Set(['mm1', 'mms', 'mm1k', 'mmsk', 'mm1k_ff',
 function PanelProbabilidad({ resultado }) {
     const [n, setN] = useState('')
     const [operador, setOperador] = useState('=')
+    const [decimales, setDecimales] = useState('4')
 
     if (!resultado || !modelosConProbabilidad.has(resultado.modelo)) return null
+    if (!Array.isArray(resultado.distribucion_probabilidades)) return null
 
     const nNum = n === '' ? null : Number(n)
     const rangoMax = resultado.distribucion_probabilidades.at(-1)?.n ?? 0
     const fueraDeRango = nNum !== null && nNum > rangoMax
 
     const valor = nNum !== null && !fueraDeRango
-        ? resolverProbabilidad(resultado.distribucion_probabilidades, nNum, operador)
+        ? resolverProbabilidad(resultado.distribucion_probabilidades, nNum, operador, Number(decimales || 4))
         : null
 
     return (
@@ -29,13 +31,21 @@ function PanelProbabilidad({ resultado }) {
             </select>
             <input type="number" min="0" max={rangoMax} value={n} onChange={(e) => setN(e.target.value)} />
             <span>)</span>
+            
+            <label className="campo">
+                <span>Decimales</span>
+                <input
+                type="text"
+                inputMode="decimal"
+                value={decimales}
+                onChange={(e) => setDecimales(e.target.value)}
+                />
+            </label>
         </div>
-        {fueraDeRango && (
-            <small>Solo se calcularon valores hasta n = {rangoMax}.</small>
-        )}
-        {valor !== null && (
-            <strong>P(N{operador === '=' ? '=' : operador}{n}) = {valor}</strong>
-        )}
+
+
+        {fueraDeRango && <small>Solo se calcularon valores hasta n = {rangoMax}.</small>}
+        {valor !== null && <strong>P(N{operador === '=' ? '=' : operador}{n}) = {valor}</strong>}
         </div>
     )
 }

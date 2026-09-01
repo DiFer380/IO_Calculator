@@ -740,7 +740,7 @@ input[type='number'] {
 .panel-probabilidad__campos {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 18px;
   font-family: var(--font-mono);
   font-size: 15px;
   color: var(--text);

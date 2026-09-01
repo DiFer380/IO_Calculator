@@ -23,22 +23,44 @@ def resolver_colas(datos: ColasRequest):
     modelo = datos.modelo
     lamda = datos.lamda
     mu = datos.mu
-    servidores = datos.servidores if datos.modelo == "mms" else 1
-    
+    servidores = datos.servidores
+    capacidad_sistema = datos.capacidad_sistema
+    tamano_poblacion = datos.tamano_poblacion
+    erlang = datos.orden_erlang
+
     if lamda <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ y μ deben ser mayores que cero.")
 
+    if modelo in ("mms", "mmsk", "mmsk_ff") and (servidores is None or servidores < 1):
+        raise HTTPException(status_code=400, detail="Este modelo requiere el número de servidores (S).")
 
-    if modelo == "mms" and (servidores is None or servidores < 1):
-        raise HTTPException(status_code=400, detail="El modelo M/M/S requiere al menos un servidor.")
+    if modelo in ("mm1k", "mmsk") and capacidad_sistema is None:
+        raise HTTPException(status_code=400, detail="Este modelo requiere la capacidad del sistema (K).")
 
-    rho = calcular_rho(datos.lamda, datos.mu, servidores)
+    if modelo in ("mm1k_ff", "mmsk_ff") and tamano_poblacion is None:
+        raise HTTPException(status_code=400, detail="Este modelo requiere el tamaño de la población (N).")
 
-    if modelo != "mm1k":
+    if modelo == "mek1" and (not isinstance(erlang, int) or erlang < 1):
+        raise HTTPException(status_code=400, detail="El modelo M/Eₖ/1 requiere que el orden Erlang sea un entero ≥ 1.")
+
+
+    #Cálculo de rho
+    s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff") else 1
+    rho = calcular_rho(lamda, mu, s_para_rho)
+
+    #Estabilidad (ρ<1) solo aplica a modelos de capacidad y población infinitas
+    if modelo not in ("mm1k", "mmsk", "mm1k_ff", "mmsk_ff"):
         try:
             validar_estabilidad(rho)
         except ValueError as err:
             raise HTTPException(status_code=400, detail=str(err))
+
+    #Validaciones cruzadas de S y K/N
+    if modelo == "mmsk" and servidores >= capacidad_sistema:
+        raise HTTPException(status_code=400, detail="El modelo M/M/S/K requiere que S < K.")
+
+    if modelo == "mmsk_ff" and servidores > tamano_poblacion:
+        raise HTTPException(status_code=400, detail="El modelo M/M/S/K con fuente finita requiere que S ≤ N.")
 
     funcion = MODELOS[modelo]
 

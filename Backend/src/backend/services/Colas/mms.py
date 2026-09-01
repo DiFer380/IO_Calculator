@@ -29,6 +29,7 @@ def calcular(datos, rho: float) -> dict:
     wq = lq / lamda
     w = wq + 1 / mu
 
+    pw = (((lamda/mu)**s) / (factorial(s) * (1- rho))) * p0
 
     terminos_suma = " + ".join(f"({r:.{decimales}f})^{n}/{n}!" for n in range(s))
 
@@ -73,10 +74,16 @@ def calcular(datos, rho: float) -> dict:
             "sustitucion": f"W = {wq:.{decimales}f} + 1/{mu}",
             "resultado": f"W = {w:.{decimales}f}",
         },
+        {
+            "titulo": "Probabilidad de espera para un cliente que llega",
+            "formula": "Pw = (λ/μ)^S / (S!·(1-ρ)) · P0",
+            "sustitucion": f"Pw = ({lamda}/{mu})^{s} / ({s}!·(1-{rho})) · {p0}",
+            "resultado": f"Pw = {pw:.{decimales}f}",
+        },
     ]
 
     return {
-        "modelo": "mm1",
+        "modelo": "mms",
         "parametros": {
             "lambda": lamda,
             "mu": mu,
@@ -95,7 +102,7 @@ def calcular(datos, rho: float) -> dict:
             "Wq": round(wq, decimales),
             "lambda_efectiva": None,
             "probabilidad_sistema_lleno": None,
-            "probabilidad_espera": None,
+            "probabilidad_espera": round(pw, decimales),
             "utilizacion_porcentual": round(rho * 100, decimales),
         },
         "distribucion_probabilidades": pn,

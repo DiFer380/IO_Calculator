@@ -52,11 +52,28 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     return {
-        "rho": round(rho, decimales),
-        "l": round(l, decimales),
-        "lq": round(lq, decimales),
-        "w": round(w, decimales),
-        "wq": round(wq, decimales),
-        "p0": round(p0, decimales),
+        "modelo": "mg1",
+        "parametros": {
+            "lambda": lamda,
+            "mu": mu,
+            "servidores": None,
+            "capacidad_sistema": None,
+            "tamano_poblacion": None,
+            "orden_erlang": None,
+            "varianza_servicio": sigma,
+        },
+        "metricas": {
+            "rho": round(rho, decimales),
+            "P0": round(p0, decimales),
+            "L": round(l, decimales),
+            "Lq": round(lq, decimales),
+            "W": round(w, decimales),
+            "Wq": round(wq, decimales),
+            "lambda_efectiva": None,
+            "probabilidad_sistema_lleno": None,
+            "probabilidad_espera": None,
+            "utilizacion_porcentual": round(rho * 100, decimales),
+        },
+        "distribucion_probabilidades": [],
         "pasos": pasos
     }

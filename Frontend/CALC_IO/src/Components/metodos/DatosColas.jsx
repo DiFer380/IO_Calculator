@@ -11,7 +11,6 @@ const modelos = [
   { key: 'mg1', nombre: 'M/G/1' },
   { key: 'md1', nombre: 'M/D/1' },
   { key: 'mek1', nombre: 'M/Ek/1' },                   // Erlang
-  { key: 'mds', nombre: 'M/D/S' },
 ]
 
 function DatosColas({ onCalcular }) {
@@ -66,6 +65,11 @@ function DatosColas({ onCalcular }) {
     }
   }
 
+  function seleccionarModelo(key){
+    setModelo(key)
+    onCalcular(null)
+  }
+
   return (
     <div className="panel-datos">
       <div className="selector-modelo">
@@ -74,7 +78,7 @@ function DatosColas({ onCalcular }) {
             key={m.key}
             type="button"
             className={`chip-modelo ${modelo === m.key ? 'activo' : ''}`}
-            onClick={() => setModelo(m.key)}
+            onClick={() => seleccionarModelo(m.key)}
           >
             {m.nombre}
           </button>
@@ -103,18 +107,27 @@ function DatosColas({ onCalcular }) {
           />
         </label>
 
-        {modelo === 'mms' && (
+        {(modelo === 'mms' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
           <label className="campo">
             <span>S — número de servidores</span>
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
           </label>
         )}
-        {modelo === 'mm1k' && (
+
+        {(modelo === 'mm1k' || modelo === 'mmsk') && (
           <label className="campo">
             <span>K — capacidad del sistema</span>
             <input type="number" value={capacidad} onChange={(e) => setCapacidad(e.target.value)} />
           </label>
         )}
+
+        {(modelo === 'mm1k_ff' || modelo === 'mmsk_ff') && (
+          <label className="campo">
+            <span>N (k) — tamaño de población</span>
+            <input type="number" value={tamanoPoblacion} onChange={(e) => setTamanoPoblacion(e.target.value)} />
+          </label>
+        )}
+        
         {modelo === 'mg1' && (
           <label className="campo">
             <span>σ — desv. estándar del servicio</span>
@@ -125,6 +138,13 @@ function DatosColas({ onCalcular }) {
               onChange={(e) => setSigma(e.target.value)}
               placeholder="ej. 0.8 ó 4/5"
             />
+          </label>
+        )}
+
+        {modelo === 'mek1' && (
+          <label className="campo">
+            <span>Eₖ — orden Erlang</span>
+            <input type="number" min={1} step={1} value={ordenErlang} onChange={(e) => setOrdenErlang(e.target.value)} />
           </label>
         )}
       </div>
