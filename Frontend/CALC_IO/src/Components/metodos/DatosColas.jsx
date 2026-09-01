@@ -54,7 +54,7 @@ function DatosColas({ onCalcular }) {
         servidores: servidores ? Number(servidores) : undefined,
         capacidad_sistema: capacidad ? Number(capacidad) : undefined,
         tamano_poblacion: tamanoPoblacion ? Number(tamanoPoblacion) : undefined,
-        orden_erlang: ordenErlang ? Number(ordenErlang) : undefined,
+        orden_erlang: ordenErlang ? Math.trunc(Number(ordenErlang)) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
       }
       onCalcular(await llamarApi('http://localhost:8000/api/colas', payload))
@@ -144,7 +144,12 @@ function DatosColas({ onCalcular }) {
         {modelo === 'mek1' && (
           <label className="campo">
             <span>Eₖ — orden Erlang</span>
-            <input type="number" min={1} step={1} value={ordenErlang} onChange={(e) => setOrdenErlang(e.target.value)} />
+            <input
+              type="number"
+              placeholder='Eₖ entero ≥ 1'
+              value={ordenErlang}
+              onChange={(e) => setOrdenErlang(e.target.value)} 
+            />
           </label>
         )}
       </div>

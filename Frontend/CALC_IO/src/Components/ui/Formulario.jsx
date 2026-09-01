@@ -41,6 +41,7 @@ export async function llamarApi(endpoint, payload) {
   })
   if (!res.ok) {
     const data = await res.json().catch(() => null)
+    if (data?.detail instanceof Object) throw new Error(data?.detail[0].msg || 'Ocurrió un error al calcular.')
     throw new Error(data?.detail || 'Ocurrió un error al calcular.')
   }
   return res.json()

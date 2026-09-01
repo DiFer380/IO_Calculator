@@ -24,8 +24,15 @@ function ResultadoColas({ data }) {
     ([key, valor]) => key in etiquetas && valor !== null,
   )
 
+  const parametros = Object.entries(data.parametros ?? {}).filter(
+    ([key, valor]) => key ==='orden_erlang' && valor !== null,
+  )
+
   return (
     <div className="panel-resultado">
+      {data.modelo === 'mek1' && (
+        <span className='tarjeta-label' style={{ fontWeight: 'bold'}}>Orden Erlang truncado a {parametros.map(([key, valor]) => valor)}. Eₖ entero ≥ 1</span>
+      )}
       <div className="tarjetas-resumen">
         {metricas.map(([key, valor]) => (
           <div className="tarjeta" key={key}>
