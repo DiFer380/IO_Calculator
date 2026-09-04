@@ -80,7 +80,7 @@ function DatosProgLineal({ onCalcular }) {
           rhs: Number(r.rhs),
         })),
       }
-      onCalcular(await llamarApi('http://localhost:8000/api/programacion-lineal', payload))
+      onCalcular(await llamarApi('https://io-calculator.onrender.com/api/programacion-lineal', payload))
     } catch (err) {
       setError(err.message)
     } finally {

@@ -17,6 +17,7 @@ export const metodos = [
     simbolo: '→',
     Datos: DatosCPMPERT,
     Resultado: ResultadoCPMPERT,
+    disponible: false,
   },
   {
     key: 'prog-lineal',
@@ -24,6 +25,7 @@ export const metodos = [
     simbolo: 'Σ',
     Datos: DatosProgLineal,
     Resultado: ResultadoProgLineal,
+    disponible: false,
   },
   {
     key: 'transporte',
@@ -31,6 +33,7 @@ export const metodos = [
     simbolo: '⇄',
     Datos: DatosTransporte,
     Resultado: ResultadoTransporte,
+    disponible: false,
   },
   {
     key: 'markov',
@@ -38,6 +41,7 @@ export const metodos = [
     simbolo: 'P',
     Datos: DatosMarkov,
     Resultado: ResultadoMarkov,
+    disponible: false,
   },
   {
     key: 'colas',
@@ -46,5 +50,6 @@ export const metodos = [
     Datos: DatosColas,
     Resultado: ResultadoColas,
     PanelExtra: PanelProbabilidad,
+    disponible: true,
   },
 ]

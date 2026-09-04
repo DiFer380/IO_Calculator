@@ -129,6 +129,7 @@ select:focus-visible,
 }
 
 .metodo-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -149,6 +150,12 @@ select:focus-visible,
   color: var(--accent-hover);
 }
 
+.metodo-item.deshabilitado {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .metodo-simbolo {
   display: grid;
   place-items: center;
@@ -159,6 +166,18 @@ select:focus-visible,
   font-family: var(--font-mono);
   font-size: 13px;
   flex-shrink: 0;
+}
+
+.metodo-badge {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  background-color: #e2e8f0;
+  color: #64748b;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  white-space: nowrap;
 }
 
 .metodo-item.activo .metodo-simbolo {

@@ -73,7 +73,7 @@ function DatosColas({ onCalcular }) {
         costo_servidor: costoServidor ? parseNumero(costoServidor) : undefined,
         costo_espera: costoEspera ? parseNumero(costoEspera) : undefined,
       }
-      onCalcular(await llamarApi('http://localhost:8000/api/colas', payload))
+      onCalcular(await llamarApi('https://io-calculator.onrender.com/api/colas', payload))
     } catch (err) {
       setError(err.message)
     } finally {

@@ -75,7 +75,7 @@ function DatosTransporte({ onCalcular }) {
         oferta: oferta.map(Number),
         demanda: demanda.map(Number),
       }
-      onCalcular(await llamarApi('http://localhost:8000/api/transporte', payload))
+      onCalcular(await llamarApi('https://io-calculator.onrender.com/api/transporte', payload))
     } catch (err) {
       setError(err.message)
     } finally {
