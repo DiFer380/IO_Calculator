@@ -57,7 +57,7 @@ function DatosMarkov({ onCalcular }) {
         vector_inicial: vectorInicial.map(Number),
         pasos: Number(pasos),
       }
-      onCalcular(await llamarApi('https://io-calculator.onrender.com/api/markov', payload))
+      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/markov`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

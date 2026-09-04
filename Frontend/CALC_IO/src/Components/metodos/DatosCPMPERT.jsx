@@ -80,7 +80,7 @@ function DatosCPMPERT({ onCalcular }) {
           pesimista: modo === 'pert' ? Number(a.pesimista) : Number(a.masProbable),
         })),
       }
-      onCalcular(await llamarApi('https://io-calculator.onrender.com/api/cpm-pert', payload))
+      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/cpm-pert`, payload))
     } catch (err) {
       setError(err.message)
     } finally {
