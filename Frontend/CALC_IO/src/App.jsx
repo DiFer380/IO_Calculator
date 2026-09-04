@@ -1,6 +1,7 @@
 import './App.css'
 
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import DatosMetodo from './Components/DatosMetodo.jsx'
 import Resultados from './Components/Resultados.jsx'
 import { metodos } from './Components/metodos/registro.js'
@@ -66,8 +67,50 @@ function App() {
     setResultados((prev) => ({ ...prev, [activeMethodIndex]: data }))
   }
 
-  function alternarTema() {
-    setTema((actual) => (actual === 'dark' ? 'light' : 'dark'))
+  // Anima el cambio de tema con un círculo que se expande desde el botón
+  // (View Transitions API). Si el navegador no la soporta, o el usuario
+  // pidió menos movimiento, cambia el tema de golpe sin animar.
+  function alternarTema(evento) {
+    const nuevoTema = tema === 'dark' ? 'light' : 'dark'
+
+    const soportaTransicion = typeof document.startViewTransition === 'function'
+    const prefiereMenosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!soportaTransicion || prefiereMenosMovimiento) {
+      setTema(nuevoTema)
+      return
+    }
+
+    const boton = evento.currentTarget.getBoundingClientRect()
+    const origenX = boton.left + boton.width / 2
+    const origenY = boton.top + boton.height / 2
+    const radio = Math.hypot(
+      Math.max(origenX, window.innerWidth - origenX),
+      Math.max(origenY, window.innerHeight - origenY),
+    )
+
+    const transicion = document.startViewTransition(() => {
+      flushSync(() => setTema(nuevoTema))
+      // Por si el efecto que sincroniza el atributo aún no corrió: lo
+      // fijamos ya mismo para que la "foto" del tema nuevo salga correcta.
+      document.documentElement.setAttribute('data-theme', nuevoTema)
+    })
+
+    transicion.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${origenX}px ${origenY}px)`,
+            `circle(${radio}px at ${origenX}px ${origenY}px)`,
+          ],
+        },
+        {
+          duration: 600,
+          easing: 'ease-in-out',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
   }
 
   const metodoActivo = metodos[activeMethodIndex]

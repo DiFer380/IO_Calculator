@@ -42,6 +42,25 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
 }
 
+/* Animación del toggle de tema: en vez del crossfade que hace por defecto
+   la View Transitions API, dejamos la "foto" del tema anterior quieta y
+   animamos (desde JS, con clip-path) un círculo que revela el tema nuevo
+   por encima, expandiéndose desde el botón. Sin soporte del navegador,
+   App.jsx cambia el tema sin animar. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
 * {
   box-sizing: border-box;
 }
