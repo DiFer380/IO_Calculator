@@ -1,9 +1,45 @@
 import './App.css'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DatosMetodo from './Components/DatosMetodo.jsx'
 import Resultados from './Components/Resultados.jsx'
 import { metodos } from './Components/metodos/registro.js'
+
+const CLAVE_TEMA = 'calculag-tema'
+
+// El script inline en index.html ya aplicó el tema correcto sobre <html>
+// antes de este primer render (para evitar el parpadeo); acá solo lo leemos.
+function obtenerTemaInicial() {
+  try {
+    const actual = document.documentElement.getAttribute('data-theme')
+    if (actual === 'light' || actual === 'dark') return actual
+  } catch { /* noop */ }
+  return 'light'
+}
+
+function IconoSol() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="5" />
+      <line x1="12" y1="1" x2="12" y2="3" />
+      <line x1="12" y1="21" x2="12" y2="23" />
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+      <line x1="1" y1="12" x2="3" y2="12" />
+      <line x1="21" y1="12" x2="23" y2="12" />
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    </svg>
+  )
+}
+
+function IconoLuna() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  )
+}
 
 function App() {
 
@@ -13,6 +49,14 @@ function App() {
     indiceInicial !== -1 ? indiceInicial : 0
   )
   const [resultados, setResultados] = useState({})
+  const [tema, setTema] = useState(obtenerTemaInicial)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', tema)
+    try {
+      localStorage.setItem(CLAVE_TEMA, tema)
+    } catch { /* localStorage no disponible: el tema no persiste, pero la app sigue funcionando */ }
+  }, [tema])
 
   function seleccionarMetodo(index) {
     setActiveMethodIndex(index)
@@ -20,6 +64,10 @@ function App() {
 
   function guardarResultado(data) {
     setResultados((prev) => ({ ...prev, [activeMethodIndex]: data }))
+  }
+
+  function alternarTema() {
+    setTema((actual) => (actual === 'dark' ? 'light' : 'dark'))
   }
 
   const metodoActivo = metodos[activeMethodIndex]
@@ -34,6 +82,15 @@ function App() {
           <span className="brand-nombre">Calculag</span>
         </div>
         <span className="navbar-ruta">{metodoActivo.nombre}</span>
+        <button
+          type="button"
+          className="btn-tema"
+          onClick={alternarTema}
+          title={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          aria-label={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+        >
+          {tema === 'dark' ? <IconoSol /> : <IconoLuna />}
+        </button>
       </nav>
 
       <div className="calculadora-container">
