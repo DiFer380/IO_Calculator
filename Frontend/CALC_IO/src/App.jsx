@@ -42,9 +42,10 @@ function App() {
             {metodos.map((metodo, index) => (
               <li
                 key={metodo.key}
-                className={`metodo-item 
+                className={`metodo-item
                   ${activeMethodIndex === index ? 'activo' : ''}
                   ${!metodo.disponible ? 'deshabilitado' : ''}`}
+                title={metodo.nombre}
                 onClick={() => metodo.disponible && seleccionarMetodo(index)}
               >
                 <span className="metodo-simbolo">{metodo.simbolo}</span>

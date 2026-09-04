@@ -28,8 +28,13 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
@@ -58,6 +63,9 @@ select:focus-visible,
 }
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -70,6 +78,7 @@ select:focus-visible,
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .brand-icono {
@@ -92,10 +101,15 @@ select:focus-visible,
 }
 
 .navbar-ruta {
+  flex: 1;
+  min-width: 0;
   color: var(--text-muted);
   font-size: 14px;
   padding-left: 12px;
   border-left: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .calculadora-container {
@@ -107,6 +121,7 @@ select:focus-visible,
   padding: 28px;
   gap: 24px;
   align-items: flex-start;
+  min-width: 0;
 }
 
 .sidebar {
@@ -303,6 +318,7 @@ select:focus-visible,
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
+  min-width: 0;
 }
 
 .fila-config {
@@ -310,12 +326,14 @@ select:focus-visible,
   flex-wrap: wrap;
   gap: 14px;
   align-items: flex-end;
+  min-width: 0;
 }
 
 .campo {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
   font-size: 13px;
   color: var(--text-muted);
 }
@@ -326,6 +344,8 @@ select:focus-visible,
 
 .campo input,
 .campo select {
+  width: 100%;
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 9px 10px;
@@ -576,6 +596,7 @@ select:focus {
 }
 
 .tarjeta {
+  min-width: 0;
   background: var(--surface-alt);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -659,12 +680,14 @@ select:focus {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .paso-resultado {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
+  overflow-wrap: anywhere;
   color: var(--accent-hover);
 }
 
@@ -684,18 +707,28 @@ select:focus {
 }
 
 @media (max-width: 780px) {
+  .navbar {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
   .calculadora-container {
     flex-direction: column;
+    align-items: stretch;
     padding: 16px;
+    gap: 16px;
   }
 
   .sidebar {
     width: 100%;
+    padding: 8px;
   }
 
   .lista-metodos {
     flex-direction: row;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 6px;
   }
 
   .metodo-item {
@@ -706,9 +739,101 @@ select:focus {
     display: none;
   }
 
+  .metodo-badge {
+    top: 1px;
+    right: 1px;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+    overflow: hidden;
+  }
+
   .seccion-datos,
-  .seccion-resultados {
+  .seccion-resultados,
+  .panel-probabilidad {
     padding: 16px;
+  }
+
+  /* Si algo dentro de los resultados no logra encogerse (una tabla, una
+     fórmula larga), que se desplace hacia la derecha dentro de su propia
+     caja -igual que el selector de modelos- en vez de mover el header. */
+  .seccion-resultados {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Una sola columna: con 2+ columnas el ancho mínimo de cada tarjeta
+     (o de cada campo) podía pedir más espacio del que había y la de la
+     derecha quedaba cortada. Con una columna cada una usa el ancho
+     disponible completo y las demás se apilan hacia abajo. */
+  .tarjetas-resumen,
+  .grid-campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar {
+    padding: 10px 14px;
+  }
+
+  .brand-nombre {
+    display: none;
+  }
+
+  .calculadora-container {
+    padding: 12px;
+  }
+
+  .seccion-datos,
+  .seccion-resultados,
+  .panel-probabilidad {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .tarjeta-valor {
+    font-size: 17px;
+  }
+
+  .campo--corto {
+    width: 100%;
+  }
+
+  input[type='number'],
+  input[type='text'],
+  select,
+  .campo input,
+  .campo select {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+
+  .par-variable input,
+  .input-rhs {
+    width: 60px;
+  }
+
+  .fila-restriccion select {
+    width: 52px;
+    padding: 7px 2px;
+  }
+
+  .panel-probabilidad__campos {
+    font-size: 13px;
+    gap: 8px 12px;
+  }
+
+  .panel-probabilidad__campos input[type='number'] {
+    width: 60px;
+    padding: 7px 6px;
+  }
+
+  .panel-probabilidad__campos select {
+    width: 52px;
+    padding: 7px 2px;
   }
 }
 
@@ -730,12 +855,22 @@ input[type='number'] {
 
 .deci-container{
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
+  gap: 14px 28px;
 }
 
 .deci-container .btn-calcular {
   align-self:flex-end;
+}
+
+/* .campo se usa dentro de .grid-campos (grid, ahí el ancho lo da la
+   columna) y también suelto dentro de filas flex como esta o
+   .panel-probabilidad__campos. Sin un flex-basis acotado, el <input>
+   con width:100% pedía su ancho intrínseco (~200px) como base y podía
+   quedar cortado al desbordar la fila. */
+.deci-container .campo {
+  flex: 0 1 140px;
 }
 
 .panel-probabilidad {
@@ -758,11 +893,16 @@ input[type='number'] {
 
 .panel-probabilidad__campos {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 10px 18px;
   font-family: var(--font-mono);
   font-size: 15px;
   color: var(--text);
+}
+
+.panel-probabilidad__campos .campo {
+  flex: 0 1 120px;
 }
 
 .panel-probabilidad__campos select {
