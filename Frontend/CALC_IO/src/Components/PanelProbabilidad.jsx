@@ -26,8 +26,10 @@ function PanelProbabilidad({ resultado }) {
             <span>P(N</span>
             <select value={operador} onChange={(e) => setOperador(e.target.value)}>
             <option value="=">=</option>
+            <option value="<">&lt;</option>
             <option value="<=">≤</option>
             <option value=">">&gt;</option>
+            <option value=">=">≥</option>
             </select>
             <input type="number" min="0" max={rangoMax} value={n} onChange={(e) => setN(e.target.value)} />
             <span>)</span>

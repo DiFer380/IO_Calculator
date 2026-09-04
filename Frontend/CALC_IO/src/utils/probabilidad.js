@@ -7,9 +7,29 @@ export function resolverProbabilidad(distribucion, n, operador, decimales=4) {
         resultado = valores.get(n) ?? 0
     }
     else {
-        let acumulado = 0
-        for (const [k, v] of valores) if (k <= n) acumulado += v
-        resultado = operador ==='<=' ? acumulado : 1 - acumulado
+        let acumuladoMenorIgual = 0
+        for (const [k, v] of valores) if (k <= n) acumuladoMenorIgual += v
+
+        switch (operador) {
+            case '<=':
+                resultado = acumuladoMenorIgual
+                break
+            case '<': {
+                const valorN = valores.get(n) ?? 0
+                resultado = acumuladoMenorIgual - valorN
+                break
+            }
+            case '>':
+                resultado = 1 - acumuladoMenorIgual
+                break
+            case '>=': {
+                const valorN = valores.get(n) ?? 0
+                resultado = 1 - acumuladoMenorIgual + valorN
+                break
+            }
+            default:
+                resultado = 0
+        }
     }
 
     return Number(resultado.toFixed(decimales))
