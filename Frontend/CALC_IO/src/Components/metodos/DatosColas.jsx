@@ -32,13 +32,13 @@ function DatosColas({ onCalcular }) {
   function validar() {
     if (!lambda || !mu) return 'Ingresa la tasa de llegada (λ) y la tasa de servicio (μ).'
     if (Number.isNaN(parseNumero(lambda)) || Number.isNaN(parseNumero(mu))) {
-      return 'λ y μ deben ser un número o una fracción válida (ej. 60/13).'
+      return 'λ y μ deben ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
     if (modelo === 'mms' && !servidores) return 'Ingresa el número de servidores.'
     if (modelo === 'mm1k' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
     if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
     if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
-      return 'σ debe ser un número o una fracción válida (ej. 60/13).'
+      return 'σ debe ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
     // Los costos son opcionales, pero se necesitan los dos para calcular el CTT
     if (Boolean(costoServidor) !== Boolean(costoEspera)) {
@@ -48,7 +48,7 @@ function DatosColas({ onCalcular }) {
       const cs = parseNumero(costoServidor)
       const cq = parseNumero(costoEspera)
       if (Number.isNaN(cs) || Number.isNaN(cq)) {
-        return 'Cs y Cq deben ser un número o una fracción válida (ej. 60/13).'
+        return 'Cs y Cq deben ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
       }
       if (cs < 0 || cq < 0) return 'Cs y Cq no pueden ser negativos.'
     }
@@ -110,7 +110,7 @@ function DatosColas({ onCalcular }) {
             inputMode="decimal"
             value={lambda}
             onChange={(e) => setLambda(e.target.value)}
-            placeholder="ej. 4.5 ó 60/13"
+            placeholder="ej. 4.5, 60/13 ó 1/2+1/3"
           />
         </label>
         <label className="campo">
@@ -120,7 +120,7 @@ function DatosColas({ onCalcular }) {
             inputMode="decimal"
             value={mu}
             onChange={(e) => setMu(e.target.value)}
-            placeholder="ej. 6 ó 60/13"
+            placeholder="ej. 6, 60/13 ó 2*3"
           />
         </label>
 
@@ -153,7 +153,7 @@ function DatosColas({ onCalcular }) {
               inputMode="decimal"
               value={sigma}
               onChange={(e) => setSigma(e.target.value)}
-              placeholder="ej. 0.8 ó 4/5"
+              placeholder="ej. 0.8, 4/5 ó 1/4+1/4"
             />
           </label>
         )}
