@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
 
 const modelos = [
   { key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
@@ -73,7 +74,7 @@ function DatosColas({ onCalcular }) {
         costo_servidor: costoServidor ? parseNumero(costoServidor) : undefined,
         costo_espera: costoEspera ? parseNumero(costoEspera) : undefined,
       }
-      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/colas`, payload))
+      onCalcular(await llamarApi(`${API_URL}/api/colas`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

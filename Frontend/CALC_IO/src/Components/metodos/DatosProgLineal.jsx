@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
 
 function ceros(n) {
   return Array.from({ length: n }, () => '')
@@ -80,7 +81,7 @@ function DatosProgLineal({ onCalcular }) {
           rhs: Number(r.rhs),
         })),
       }
-      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/programacion-lineal`, payload))
+      onCalcular(await llamarApi(`${API_URL}/api/programacion-lineal`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

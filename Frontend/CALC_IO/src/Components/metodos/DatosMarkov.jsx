@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
 
 function matrizIdentidadVacia(n) {
   return Array.from({ length: n }, () => Array.from({ length: n }, () => ''))
@@ -57,7 +58,7 @@ function DatosMarkov({ onCalcular }) {
         vector_inicial: vectorInicial.map(Number),
         pasos: Number(pasos),
       }
-      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/markov`, payload))
+      onCalcular(await llamarApi(`${API_URL}/api/markov`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

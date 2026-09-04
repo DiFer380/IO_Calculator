@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
 
 function matriz(filas, cols, valor = '') {
   return Array.from({ length: filas }, () => Array.from({ length: cols }, () => valor))
@@ -75,7 +76,7 @@ function DatosTransporte({ onCalcular }) {
         oferta: oferta.map(Number),
         demanda: demanda.map(Number),
       }
-      onCalcular(await llamarApi(`${import.meta.env.VITE_API_URL}/api/transporte`, payload))
+      onCalcular(await llamarApi(`${API_URL}/api/transporte`, payload))
     } catch (err) {
       setError(err.message)
     } finally {
