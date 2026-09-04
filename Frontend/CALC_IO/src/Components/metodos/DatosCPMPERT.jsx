@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
+
 
 function nuevoId(indice) {
   return String.fromCharCode(65 + indice)
@@ -80,7 +82,7 @@ function DatosCPMPERT({ onCalcular }) {
           pesimista: modo === 'pert' ? Number(a.pesimista) : Number(a.masProbable),
         })),
       }
-      onCalcular(await llamarApi('http://localhost:8000/api/cpm-pert', payload))
+      onCalcular(await llamarApi(`${API_URL}/api/cpm-pert`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

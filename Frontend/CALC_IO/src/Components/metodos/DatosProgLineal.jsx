@@ -154,7 +154,7 @@ function DatosProgLineal({ onCalcular }) {
           rhs: parseNumero(r.rhs),
         })),
       }
-      onCalcular(await llamarApi('http://localhost:8000/api/programacion-lineal', payload))
+      onCalcular(await llamarApi(`${API_URL}/api/programacion-lineal`, payload))
     } catch (err) {
       setError(err.message)
     } finally {

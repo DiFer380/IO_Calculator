@@ -6,7 +6,12 @@ import Resultados from './Components/Resultados.jsx'
 import { metodos } from './Components/metodos/registro.js'
 
 function App() {
-  const [activeMethodIndex, setActiveMethodIndex] = useState(0)
+
+  const indiceInicial = metodos.findIndex((m) => m.disponible);
+
+  const [activeMethodIndex, setActiveMethodIndex] = useState(
+    indiceInicial !== -1 ? indiceInicial : 0
+  )
   const [resultados, setResultados] = useState({})
 
   function seleccionarMetodo(index) {
@@ -25,7 +30,7 @@ function App() {
     <div className="calculadora">
       <nav className="navbar">
         <div className="navbar-brand">
-          <span className="brand-icono">Σ</span>
+          <img src="/CalcuLag.svg" className='brand-icono' />
           <span className="brand-nombre">Calculag</span>
         </div>
         <span className="navbar-ruta">{metodoActivo.nombre}</span>
@@ -37,11 +42,16 @@ function App() {
             {metodos.map((metodo, index) => (
               <li
                 key={metodo.key}
-                className={`metodo-item ${activeMethodIndex === index ? 'activo' : ''}`}
-                onClick={() => seleccionarMetodo(index)}
+                className={`metodo-item 
+                  ${activeMethodIndex === index ? 'activo' : ''}
+                  ${!metodo.disponible ? 'deshabilitado' : ''}`}
+                onClick={() => metodo.disponible && seleccionarMetodo(index)}
               >
                 <span className="metodo-simbolo">{metodo.simbolo}</span>
                 <span className="metodo-nombre">{metodo.nombre}</span>
+                {!metodo.disponible && (
+                  <span className='metodo-badge'>Estamos trabajando en ello</span>
+                )}
               </li>
             ))}
           </ul>
