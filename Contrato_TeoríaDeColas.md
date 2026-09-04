@@ -24,6 +24,13 @@
 | Wq | `Wq` | Tiempo promedio en cola |
 | λ̄ | `lambda_efectiva` | Tasa de llegada efectiva (modelos con capacidad o población finita) |
 | Pw | `probabilidad_espera` | Probabilidad de que un cliente que llega tenga que esperar (Erlang C) |
+| Cs | `costo_servidor` | Costo del servidor por unidad de tiempo (**opcional**) |
+| Cq | `costo_espera` | Costo de espera/paro por unidad de tiempo (**opcional**) |
+| Ct | `costo_unitario_total` | Costo unitario total, `Cs + Cq` |
+| CTS | `costo_total_servicio` | Costo total de servicio |
+| CTS̄ | `costo_total_ociosos` | Costo total de servidores ociosos |
+| CTQ | `costo_total_espera` | Costo total de espera en cola |
+| CTT | `costo_total` | Costo total del sistema |
 
 **Importante — unidades:** λ y μ deben estar en la **misma unidad de tiempo** antes de calcular. Si el enunciado da μ como "minutos por cliente" hay que convertirlo a "clientes por hora" (o la unidad que use λ) antes de aplicar cualquier fórmula. Esto conviene validarlo/normalizarlo en el backend, no asumir que el usuario lo hace bien.
 
@@ -218,6 +225,34 @@ Si por ahora quieres dejar el modelo `mds` definido en el contrato pero deshabil
 
 ---
 
+### 2.11 Costos (opcional — aplica a todos los modelos resolubles)
+
+No todos los problemas de teoría de colas traen costos, así que **este bloque es completamente opcional**: solo se calcula si el usuario envía `costo_servidor` (Cs) y `costo_espera` (Cq). Si no vienen, la respuesta trae `"costos": null` y los pasos del procedimiento no incluyen la parte de costos.
+
+**Entradas:** Cs ≥ 0, Cq ≥ 0
+**Validación:** son opcionales, pero **van en pareja** — si viene uno sin el otro, error 400 (el usuario puede mandar `0` en el que no aplique).
+
+**Orden de cálculo** (usa L, Lq, Wq y λ̄ ya calculados por el modelo; S = 1 en los modelos de servidor simple):
+
+1. `Ct = Cs + Cq`
+2. Servidores ocupados en promedio: `Ls - Lq`
+3. `CTS = Ct · (Ls - Lq)`
+4. Servidores ociosos en promedio: `S - Ls + Lq`
+5. `CTS̄ = Cs · (S - Ls + Lq)`
+6. `CTQ = λ̄ · Cq · Wq`
+7. `CTT = CTS + CTS̄ + CTQ`
+
+**Sobre λ̄:** el bloque de costos siempre usa la **tasa de llegada efectiva** del modelo:
+- Fuente finita (`mm1k_ff`, `mmsk_ff`): `λ̄ = λ·(N - L)`
+- Capacidad finita (`mm1k`, `mmsk`): `λ̄ = λ·(1 - P_K)`
+- Capacidad y fuente infinitas (`mm1`, `mms`, `mg1`, `md1`, `mek1`): no hay pérdida ni población finita, así que `λ̄ = λ`
+
+Las fórmulas de apoyo `Lq = k - ((λ+μ)/λ)·(1 - P0)` y `Ls = Lq + (1 - P0)` que acompañan al formulario de costos son exactamente las del modelo de fuente finita de la sección 2.5 — no se recalculan aquí, se reutiliza lo que ya devolvió el modelo.
+
+**Implementación:** vive en `services/Colas/comun.py::calcular_costos()`, que es genérica; cada modelo la invoca pasándole sus propios `L`, `Lq`, `Wq`, `λ̄` y `S`. Así el bloque de costos es idéntico en los 9 modelos y no hay fórmulas duplicadas.
+
+---
+
 ## 3. Validaciones comunes a implementar antes de calcular
 
 - λ > 0, μ > 0 siempre.
@@ -226,6 +261,7 @@ Si por ahora quieres dejar el modelo `mds` definido en el contrato pero deshabil
 - S, K, N, k deben ser enteros positivos donde aplique.
 - Para M/M/S/K (fuente infinita): validar S < K.
 - **`mds` con S>1 y M/Eₖ/s con S>1:** no tienen fórmula cerrada confirmada (ver 2.9 y 2.10) — el backend debería rechazarlos explícitamente en vez de calcular con una fórmula sin verificar, hasta que se confirme con el curso. Ojo: el identificador `mek1` está pensado solo para S=1; si algún día agregas soporte real a Erlang multiservidor, necesitaría su propio identificador (p. ej. `meks`) ya marcado como no-implementable, no reutilizar `mek1`.
+- Costos: `costo_servidor` y `costo_espera` son opcionales y deben ir **los dos o ninguno**; ambos ≥ 0.
 - Redondeo: define una sola precisión (p. ej. 4-6 decimales) y aplícala de forma consistente en todas las métricas para que no se vean resultados con distinta cantidad de decimales entre modelos.
 
 ---
@@ -249,6 +285,8 @@ Un solo formato de entrada y un solo formato de salida para **todos** los modelo
   "tamano_poblacion": null,
   "orden_erlang": null,
   "varianza_servicio": null,
+  "costo_servidor": null,
+  "costo_espera": null
 }
 ```
 
@@ -263,6 +301,8 @@ Un solo formato de entrada y un solo formato de salida para **todos** los modelo
 | `orden_erlang` | int ≥ 1 | mek1 | k |
 | `varianza_servicio` | float ≥ 0 | mg1 | σ² |
 | `num_probabilidades` | int ≥ 1 (opcional, default 10) | todos excepto mg1/md1/mds | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
+| `costo_servidor` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cs, costo del servidor por unidad de tiempo. Va en pareja con `costo_espera` |
+| `costo_espera` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cq, costo de espera/paro por unidad de tiempo. Va en pareja con `costo_servidor` |
 
 Campos no requeridos por el modelo elegido pueden omitirse o mandarse en `null` — el backend los ignora, pero si vienen con un valor y el modelo no los usa, tampoco debería fallar por eso (simplemente los descarta).
 
@@ -302,7 +342,24 @@ Campos no requeridos por el modelo elegido pueden omitirse o mandarse en `null` 
     { "orden": 1, "descripcion": "Factor de utilización", "formula": "ρ = λ/μ", "resultado": 0.6667 },
     { "orden": 2, "descripcion": "Probabilidad de sistema vacío", "formula": "P0 = (1-ρ)/(1-ρ^(K+1))", "resultado": 0.3692 },
     { "orden": 3, "descripcion": "Número promedio en el sistema", "formula": "L = ρ/(1-ρ) - (K+1)ρ^(K+1)/(1-ρ^(K+1))", "resultado": 0.8367 }
-  ]
+  ],
+  "costos": null
+}
+```
+
+Cuando sí se piden costos (`costo_servidor` y `costo_espera` en el request), `costos` deja de ser `null` y los pasos de costos se agregan al final de `pasos`:
+
+```json
+"costos": {
+  "costo_servidor": 10,
+  "costo_espera": 40,
+  "costo_unitario_total": 50,
+  "servidores_ocupados": 0.436,
+  "servidores_ociosos": 0.564,
+  "costo_total_servicio": 21.8024,
+  "costo_total_ociosos": 5.6395,
+  "costo_total_espera": 8.139,
+  "costo_total": 35.5809
 }
 ```
 
@@ -319,6 +376,7 @@ Campos no requeridos por el modelo elegido pueden omitirse o mandarse en `null` 
 | `metricas.utilizacion_porcentual` | ρ × 100, como comodidad para el frontend |
 | `distribucion_probabilidades` | lista de {n, valor}; vacía o solo con n=0 en mg1/md1/mds (no tienen Pₙ cerrada) |
 | `pasos` | desglose ordenado del cálculo para mostrar "paso a paso" en el frontend — descripción en español, fórmula en notación matemática, y el resultado numérico de ese paso |
+| `costos` | bloque **opcional**: `null` si el request no traía Cs y Cq; si los traía, los costos de la sección 2.11 (`costo_unitario_total`, `servidores_ocupados`, `servidores_ociosos`, `costo_total_servicio`, `costo_total_ociosos`, `costo_total_espera`, `costo_total`) |
 
 ### 4.3 Errores
 
@@ -332,6 +390,7 @@ Ejemplos de mensajes sugeridos:
 - `"El sistema es inestable: λ debe ser menor que μ (o S·μ) para este modelo."`
 - `"El campo 'servidores' es requerido para el modelo mms."`
 - `"S debe ser menor que K en el modelo mmsk."`
+- `"Para calcular costos se requieren ambos: el costo del servidor (Cs) y el costo de espera (Cq). Usa 0 en el que no aplique."`
 
 ---
 
@@ -350,6 +409,8 @@ Ejemplos de mensajes sugeridos:
 | `mek1` (s=1) | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
 | M/Eₖ/s (s>1) — sin identificador propio | — | — | — | — | — | — | ❌ **no existe fórmula cerrada** (confirmado por tesis) — requiere solución numérica; no debería exponerse como `mek1` con S>1 |
 | `mds` (s>1) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ (solo P0) | ❌ **no existe fórmula cerrada** (confirmado por tesis) — solo tabulaciones; la fórmula del primer PDF no es confiable, ver 2.10 |
+
+**Costos:** `costo_servidor` (Cs) y `costo_espera` (Cq) son opcionales y aplican a **todos** los modelos con fórmula cerrada de la tabla (los 9 con ✅). No aplican a `mds` porque ese modelo no se resuelve. Ver sección 2.11.
 
 ---
 

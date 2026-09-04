@@ -1,3 +1,5 @@
+from backend.services.Colas.comun import calcular_costos
+
 def calcular(datos, rho: float) -> dict:
     lamda, mu = datos.lamda, datos.mu
 
@@ -48,6 +50,11 @@ def calcular(datos, rho: float) -> dict:
         },
     ]
 
+    costos, pasos_costos = calcular_costos(
+        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lamda, servidores=1
+    )
+    pasos += pasos_costos
+
     return {
             "modelo": "md1",
             "parametros": {
@@ -72,5 +79,6 @@ def calcular(datos, rho: float) -> dict:
                 "utilizacion_porcentual": round(rho * 100, decimales),
             },
             "distribucion_probabilidades": [],
-            "pasos": pasos
+            "pasos": pasos,
+            "costos": costos,
         }

@@ -43,6 +43,13 @@ def resolver_colas(datos: ColasRequest):
     if modelo == "mek1" and (not isinstance(erlang, int) or erlang < 1):
         raise HTTPException(status_code=400, detail="El modelo M/Eₖ/1 requiere que el orden Erlang sea un entero ≥ 1.")
 
+    #Costos: son opcionales, pero si se pide uno se necesitan los dos
+    if (datos.costo_servidor is None) != (datos.costo_espera is None):
+        raise HTTPException(
+            status_code=400,
+            detail="Para calcular costos se requieren ambos: el costo del servidor (Cs) y el costo de espera (Cq). Usa 0 en el que no aplique.",
+        )
+
 
     #Cálculo de rho
     s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff") else 1

@@ -786,3 +786,21 @@ input[type='number'] {
   font-weight: 600;
   color: var(--accent-hover);
 }
+/* Costos — bloque opcional del módulo de teoría de colas */
+.bloque-costos {
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+
+.bloque-costos-resultado {
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+
+.tarjeta--destacada {
+  border-color: var(--accent);
+}
+
+.tarjeta--destacada .tarjeta-valor {
+  color: var(--accent);
+}

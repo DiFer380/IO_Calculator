@@ -23,6 +23,8 @@ function DatosColas({ onCalcular }) {
   const [tamanoPoblacion, setTamanoPoblacion] = useState('')
   const [ordenErlang, setOrdenErlang] = useState('')
   const [sigma, setSigma] = useState('')
+  const [costoServidor, setCostoServidor] = useState('')
+  const [costoEspera, setCostoEspera] = useState('')
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
 
@@ -36,6 +38,18 @@ function DatosColas({ onCalcular }) {
     if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
     if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
       return 'σ debe ser un número o una fracción válida (ej. 60/13).'
+    }
+    // Los costos son opcionales, pero se necesitan los dos para calcular el CTT
+    if (Boolean(costoServidor) !== Boolean(costoEspera)) {
+      return 'Para calcular costos ingresa ambos: Cs y Cq. Usa 0 en el que no aplique.'
+    }
+    if (costoServidor && costoEspera) {
+      const cs = parseNumero(costoServidor)
+      const cq = parseNumero(costoEspera)
+      if (Number.isNaN(cs) || Number.isNaN(cq)) {
+        return 'Cs y Cq deben ser un número o una fracción válida (ej. 60/13).'
+      }
+      if (cs < 0 || cq < 0) return 'Cs y Cq no pueden ser negativos.'
     }
     return null
   }
@@ -56,6 +70,8 @@ function DatosColas({ onCalcular }) {
         tamano_poblacion: tamanoPoblacion ? Number(tamanoPoblacion) : undefined,
         orden_erlang: ordenErlang ? Math.trunc(Number(ordenErlang)) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
+        costo_servidor: costoServidor ? parseNumero(costoServidor) : undefined,
+        costo_espera: costoEspera ? parseNumero(costoEspera) : undefined,
       }
       onCalcular(await llamarApi('http://localhost:8000/api/colas', payload))
     } catch (err) {
@@ -152,6 +168,32 @@ function DatosColas({ onCalcular }) {
             />
           </label>
         )}
+      </div>
+
+      <div className="bloque-costos">
+        <span className="bloque-titulo">Costos — opcional</span>
+        <div className="grid-campos">
+          <label className="campo">
+            <span>Cs — costo del servidor</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={costoServidor}
+              onChange={(e) => setCostoServidor(e.target.value)}
+              placeholder="por unidad de tiempo"
+            />
+          </label>
+          <label className="campo">
+            <span>Cq — costo de espera / paro</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={costoEspera}
+              onChange={(e) => setCostoEspera(e.target.value)}
+              placeholder="por unidad de tiempo"
+            />
+          </label>
+        </div>
       </div>
 
       <MensajeError mensaje={error} />

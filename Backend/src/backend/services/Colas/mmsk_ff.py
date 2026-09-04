@@ -1,3 +1,5 @@
+from backend.services.Colas.comun import calcular_costos
+
 from math import factorial
 
 
@@ -73,6 +75,11 @@ def calcular(datos, rho: float) -> dict:  # N = tamaño de población
         },
     ]
 
+    costos, pasos_costos = calcular_costos(
+        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lambda_efectiva, servidores=s, simbolo_lambda="λ̄"
+    )
+    pasos += pasos_costos
+
     return {
         "modelo": "mmsk_ff",
         "parametros": {
@@ -98,4 +105,5 @@ def calcular(datos, rho: float) -> dict:  # N = tamaño de población
         },
         "distribucion_probabilidades": pn,
         "pasos": pasos,
+        "costos": costos,
     }

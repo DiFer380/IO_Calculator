@@ -11,6 +11,9 @@ class ColasRequest(BaseModel):
     tamano_poblacion: Optional[int] = None
     orden_erlang: Optional[int] = None
     sigma: Optional[float] = None
+    #Costos (opcionales): solo si el problema los incluye
+    costo_servidor: Optional[float] = Field(default=None, ge=0)   # Cs
+    costo_espera: Optional[float] = Field(default=None, ge=0)     # Cq
 
     class Config:
         populate_by_name = True

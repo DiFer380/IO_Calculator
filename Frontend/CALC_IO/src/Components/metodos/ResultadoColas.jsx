@@ -17,11 +17,26 @@ const etiquetas = {
   utilizacion_porcentual: 'Utilización (%)',
 }
 
+// Los costos son opcionales: vienen en null cuando el problema no los incluye.
+const etiquetasCostos = {
+  costo_unitario_total: 'Ct — costo unitario total',
+  servidores_ocupados: 'Servidores ocupados (Ls - Lq)',
+  servidores_ociosos: 'Servidores ociosos (S - Ls + Lq)',
+  costo_total_servicio: 'CTS — costo total de servicio',
+  costo_total_ociosos: 'CTS̄ — costo total de ociosos',
+  costo_total_espera: 'CTQ — costo total de espera',
+  costo_total: 'CTT — costo total',
+}
+
 function ResultadoColas({ data }) {
   if (!data) return <EstadoVacio texto="Ingresa los parámetros del modelo y presiona Calcular." />
 
   const metricas = Object.entries(data.metricas ?? {}).filter(
     ([key, valor]) => key in etiquetas && valor !== null,
+  )
+
+  const costos = Object.entries(data.costos ?? {}).filter(
+    ([key, valor]) => key in etiquetasCostos && valor !== null,
   )
 
   const parametros = Object.entries(data.parametros ?? {}).filter(
@@ -41,6 +56,23 @@ function ResultadoColas({ data }) {
           </div>
         ))}
       </div>
+
+      {costos.length > 0 && (
+        <div className="bloque-costos-resultado">
+          <span className="bloque-titulo">Costos</span>
+          <div className="tarjetas-resumen">
+            {costos.map(([key, valor]) => (
+              <div
+                className={`tarjeta ${key === 'costo_total' ? 'tarjeta--destacada' : ''}`}
+                key={key}
+              >
+                <span className="tarjeta-label">{etiquetasCostos[key]}</span>
+                <span className="tarjeta-valor">{valor}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <PasosProcedimiento pasos={data.pasos} />
     </div>
