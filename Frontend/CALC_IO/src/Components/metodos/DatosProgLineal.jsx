@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
+import { API_URL } from '../../utils/Api.js'
 
 const METODOS = [
   { clave: 'grafico', nombre: 'Gráfico' },

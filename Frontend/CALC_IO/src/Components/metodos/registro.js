@@ -25,7 +25,7 @@ export const metodos = [
     simbolo: 'Σ',
     Datos: DatosProgLineal,
     Resultado: ResultadoProgLineal,
-    disponible: false,
+    disponible: true,
   },
   {
     key: 'transporte',
