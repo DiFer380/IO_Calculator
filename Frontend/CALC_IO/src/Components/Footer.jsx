@@ -4,7 +4,7 @@ function Footer({ pagina }) {
   return (
     <footer className="footer">
       <p className="footer-texto">
-        Calculag — Proyecto académico de Investigación de Operaciones.
+        Calculag — Proyecto académico de Investigación de Operaciones
       </p>
       <a href={enEquipo ? '#' : '#equipo'} className="footer-link">
         {enEquipo ? '← Volver a la calculadora' : '¿Quiénes somos?'}

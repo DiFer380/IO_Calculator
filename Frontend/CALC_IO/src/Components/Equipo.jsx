@@ -28,11 +28,11 @@ function urlAvatarGithub(github) {
   return `https://github.com/${github}.png?size=200`
 }
 
-function TarjetaIntegrante({ nombre, github, foto }) {
+function TarjetaIntegrante({ nombre, github, foto, indice }) {
   const [fallo, setFallo] = useState(false)
 
   return (
-    <li className="tarjeta-integrante">
+    <li className="tarjeta-integrante" style={{ animationDelay: `${indice * 70}ms` }}>
       <div className="integrante-foto">
         {fallo ? (
           <IconoPersona />
@@ -70,7 +70,7 @@ function Equipo() {
 
       <ul className="grid-equipo">
         {integrantes.map((integrante, indice) => (
-          <TarjetaIntegrante key={indice} {...integrante} />
+          <TarjetaIntegrante key={indice} {...integrante} indice={indice} />
         ))}
       </ul>
     </main>

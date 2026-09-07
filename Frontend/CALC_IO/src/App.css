@@ -22,6 +22,7 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   --shadow-card: 0 1px 2px rgba(27, 35, 51, 0.04), 0 8px 24px -12px rgba(27, 35, 51, 0.12);
+  --shadow-card-hover: 0 4px 8px rgba(27, 35, 51, 0.08), 0 20px 40px -14px rgba(27, 35, 51, 0.2);
 }
 
 :root[data-theme='dark'] {
@@ -40,6 +41,7 @@
   --critica-soft: rgba(255, 107, 91, 0.14);
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 4px 8px rgba(0, 0, 0, 0.4), 0 20px 44px -16px rgba(0, 0, 0, 0.65);
 }
 
 /* Animación del toggle de tema: en vez del crossfade que hace por defecto
@@ -304,6 +306,13 @@ select:focus-visible,
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 600;
+}
+
+/* Los distintos Resultado* (colas, PL, etc.) devuelven todos un
+   .panel-resultado como raíz: la animación entra acá una sola vez y ya
+   cubre a cualquier método que se calcule. */
+.panel-resultado {
+  animation: tarjeta-aparecer 0.4s ease-out both;
 }
 
 .panel-datos {
@@ -917,6 +926,11 @@ select:focus {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
+  }
+
+  .tarjeta-integrante {
+    opacity: 1;
   }
 }
 
@@ -1512,6 +1526,26 @@ input[type='number'] {
   border-radius: var(--radius-lg);
   padding: 24px 16px;
   box-shadow: var(--shadow-card);
+  opacity: 0;
+  animation: tarjeta-aparecer 0.5s ease-out forwards;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.tarjeta-integrante:hover {
+  transform: translateY(-4px);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+
+@keyframes tarjeta-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .integrante-foto {
