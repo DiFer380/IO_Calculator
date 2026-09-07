@@ -1431,3 +1431,83 @@ input[type='number'] {
   border-radius: 4px;
   color: var(--text);
 }
+
+/* --------------------------------------------------------------------------
+   Notación matemática (KaTeX)
+
+   Las fórmulas del backend llegan como texto y se dibujan con <Mate>. KaTeX
+   trae su propio tamaño y su propia familia tipográfica: acá se ata al color
+   y al cuerpo de letra del bloque donde cae, para que una fórmula dentro de
+   una tarjeta, de una celda o de un párrafo se lea como parte del texto.
+   -------------------------------------------------------------------------- */
+
+.mate {
+  color: inherit;
+}
+
+.mate .katex {
+  font-size: 1.05em;
+  color: inherit;
+}
+
+/* Un trozo de fórmula dentro de una frase no debe partirse a la mitad. */
+.mate-formula {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* Fórmulas de una línea propia (procedimiento, modelo, operaciones de fila):
+   si no caben, se desplazan solas en vez de romper el ancho de la página. */
+.paso-formula,
+.paso-sustitucion,
+.paso-resultado {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+.paso-formula .katex,
+.paso-sustitucion .katex {
+  font-size: 1em;
+}
+
+/* Reemplaza al <code> que se usaba para las expresiones de programación
+   lineal: mismo bloque gris, pero con la fórmula compuesta adentro. */
+.expresion {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.tarjeta-label .mate .katex {
+  font-size: 1.1em;
+}
+
+.tarjeta-descripcion {
+  color: var(--text-muted);
+}
+
+.tarjeta-valor .katex {
+  font-size: 1em;
+}
+
+.tabla-resultado .mate,
+.tabla-simplex .mate {
+  white-space: nowrap;
+}
+
+.grafico-leyenda .mate .katex {
+  font-size: 1em;
+}
+
+/* KaTeX mide con fuentes propias; sin esto el salto de línea de un párrafo
+   con fórmulas queda irregular. */
+.mate .katex-display {
+  margin: 0;
+}
