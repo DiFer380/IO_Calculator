@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
+import Mate from '../ui/Mate.jsx'
 import { API_URL } from '../../utils/Api.js'
 
 const METODOS = [
@@ -187,7 +188,7 @@ function DatosProgLineal({ onCalcular }) {
       <div className="bloque-objetivo">
         <span className="bloque-titulo">Función objetivo Z</span>
         <div className="fila-objetivo">
-          <span className="etiqueta-ecuacion">Z =</span>
+          <span className="etiqueta-ecuacion"><Mate texto="Z =" /></span>
           {variables.map((v, i) => (
             <Fragment key={v}>
               {i > 0 && <span className="signo-suma">+</span>}
@@ -199,7 +200,7 @@ function DatosProgLineal({ onCalcular }) {
                   onChange={(e) => actualizarObjetivo(i, e.target.value)}
                   placeholder="0"
                 />
-                <span>{v}</span>
+                <Mate texto={v} />
               </div>
             </Fragment>
           ))}
@@ -221,7 +222,7 @@ function DatosProgLineal({ onCalcular }) {
                     onChange={(e) => actualizarRestriccion(index, 'coeficientes', e.target.value, i)}
                     placeholder="0"
                   />
-                  <span>{v}</span>
+                  <Mate texto={v} />
                 </div>
               </Fragment>
             ))}
@@ -252,8 +253,9 @@ function DatosProgLineal({ onCalcular }) {
           + Agregar restricción
         </button>
         <p className="nota-no-negatividad">
-          <code>{variables.join(', ')} ≥ 0</code> se aplica automáticamente en todos los
-          métodos: no agregues las restricciones de no negatividad aquí.
+          <Mate className="expresion" texto={`${variables.join(', ')} ≥ 0`} /> se aplica
+          automáticamente en todos los métodos: no agregues las restricciones de no
+          negatividad aquí.
         </p>
       </div>
 
@@ -276,7 +278,7 @@ function DatosProgLineal({ onCalcular }) {
             </button>
           ))}
         </div>
-        <p className="nota-metodo">{analisis.explicacion}</p>
+        <p className="nota-metodo"><Mate texto={analisis.explicacion} /></p>
       </div>
 
       <MensajeError mensaje={error} />

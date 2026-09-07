@@ -1,3 +1,4 @@
+import Mate from '../ui/Mate.jsx'
 import TablaSimplex from './TablaSimplex.jsx'
 
 // Una iteración completa del simplex: la tabla de partida, el criterio que se
@@ -16,7 +17,8 @@ function IteracionPL({ iteracion }) {
         <span className="iteracion-numero">Iteración {numero}</span>
         {sale && (
           <span className="iteracion-resumen">
-            entra <strong>{entra}</strong> · sale <strong>{sale}</strong> · pivote <strong>{pivote}</strong>
+            entra <strong><Mate texto={entra} /></strong> · sale <strong><Mate texto={sale} /></strong>
+            {' '}· pivote <strong><Mate texto={pivote} /></strong>
           </span>
         )}
       </div>
@@ -25,10 +27,10 @@ function IteracionPL({ iteracion }) {
 
       <div className="iteracion-paso">
         <span className="iteracion-paso-titulo">1. Columna pivote (variable que entra)</span>
-        <p>{criterio}</p>
+        <p><Mate texto={criterio} /></p>
         <p>
-          El coeficiente elegido es <code>{coefEntrante}</code>, en la columna de{' '}
-          <strong>{entra}</strong>.
+          El coeficiente elegido es <Mate className="expresion" texto={coefEntrante} />, en la
+          columna de <strong><Mate texto={entra} /></strong>.
         </p>
         {reglaBland && (
           <p className="iteracion-aviso">
@@ -41,21 +43,28 @@ function IteracionPL({ iteracion }) {
 
       <div className="iteracion-paso">
         <span className="iteracion-paso-titulo">2. Fila pivote (variable que sale)</span>
-        <p>Razón = R ÷ coeficiente de la columna pivote. La fila objetivo no participa.</p>
+        <p>
+          Razón = <Mate texto="R" /> ÷ coeficiente de la columna pivote. La fila objetivo
+          no participa.
+        </p>
         <div className="tabla-scroll">
           <table className="tabla-resultado tabla-razones">
             <thead>
               <tr>
-                <th>Fila</th><th>R</th><th>Coef. de {entra}</th><th>Razón</th><th>Observación</th>
+                <th>Fila</th>
+                <th><Mate texto="R" /></th>
+                <th>Coef. de <Mate texto={entra} /></th>
+                <th>Razón</th>
+                <th>Observación</th>
               </tr>
             </thead>
             <tbody>
               {razones.map((r) => (
                 <tr key={r.fila} className={sale === r.fila ? 'fila-pivote' : undefined}>
-                  <td>{r.fila}</td>
-                  <td>{r.numerador}</td>
-                  <td>{r.denominador}</td>
-                  <td>{r.razon ?? '—'}</td>
+                  <td><Mate texto={r.fila} /></td>
+                  <td><Mate texto={r.numerador} /></td>
+                  <td><Mate texto={r.denominador} /></td>
+                  <td>{r.razon === null || r.razon === undefined ? '—' : <Mate texto={r.razon} />}</td>
                   <td className="celda-nota">
                     {r.nota || (sale === r.fila ? 'Razón mínima → sale de la base' : '')}
                   </td>
@@ -64,21 +73,23 @@ function IteracionPL({ iteracion }) {
             </tbody>
           </table>
         </div>
-        {explicacionFila && <p>{explicacionFila}</p>}
-        {conclusion && <p className="iteracion-aviso">{conclusion}</p>}
+        {explicacionFila && <p><Mate texto={explicacionFila} /></p>}
+        {conclusion && <p className="iteracion-aviso"><Mate texto={conclusion} /></p>}
       </div>
 
       {operaciones && operaciones.length > 0 && (
         <div className="iteracion-paso">
           <span className="iteracion-paso-titulo">
-            3. Pivoteo — elemento pivote {pivote}
+            3. Pivoteo — elemento pivote <Mate texto={pivote} />
           </span>
           <p>
-            Se vuelve 1 el elemento pivote y 0 el resto de su columna. {entra} reemplaza a{' '}
-            {sale} en la columna de básicas.
+            Se vuelve 1 el elemento pivote y 0 el resto de su columna. <Mate texto={entra} />{' '}
+            reemplaza a <Mate texto={sale} /> en la columna de básicas.
           </p>
           <ul className="lista-operaciones">
-            {operaciones.map((op, i) => <li key={i}><code>{op}</code></li>)}
+            {operaciones.map((op, i) => (
+              <li key={i}><Mate className="expresion" texto={op} /></li>
+            ))}
           </ul>
         </div>
       )}

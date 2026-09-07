@@ -1,3 +1,5 @@
+import Mate from '../ui/Mate.jsx'
+
 // Dibuja una tabla simplex ya serializada por el backend. Resalta la fila
 // objetivo y, si se le pasan, la columna y la fila pivote de esa iteración.
 function TablaSimplex({ tabla, titulo, entra, sale, nota }) {
@@ -14,7 +16,7 @@ function TablaSimplex({ tabla, titulo, entra, sale, nota }) {
             <tr>
               {tabla.encabezados.map((encabezado, i) => (
                 <th key={encabezado} className={i === columnaPivote ? 'col-pivote' : undefined}>
-                  {encabezado}
+                  <Mate texto={encabezado} />
                 </th>
               ))}
             </tr>
@@ -30,10 +32,10 @@ function TablaSimplex({ tabla, titulo, entra, sale, nota }) {
                     esFilaPivote ? 'fila-pivote' : '',
                   ].filter(Boolean).join(' ')}
                 >
-                  <th scope="row" className="celda-basica">{fila.basica}</th>
+                  <th scope="row" className="celda-basica"><Mate texto={fila.basica} /></th>
                   {fila.celdas.map((celda, i) => (
                     <td key={i} className={i + 1 === columnaPivote ? 'col-pivote' : undefined}>
-                      {celda}
+                      <Mate texto={celda} />
                     </td>
                   ))}
                 </tr>
