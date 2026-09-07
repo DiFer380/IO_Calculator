@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MensajeError, BotonCalcular, llamarApi, parseNumero } from '../ui/Formulario.jsx'
+import Mate from '../ui/Mate.jsx'
 import { API_URL } from '../../utils/Api.js'
 
 const modelos = [
@@ -104,7 +105,7 @@ function DatosColas({ onCalcular }) {
 
       <div className="grid-campos">
         <label className="campo">
-          <span>λ — tasa de llegada</span>
+          <span><Mate texto="λ" /> — tasa de llegada</span>
           <input
             type="text"
             inputMode="decimal"
@@ -114,7 +115,7 @@ function DatosColas({ onCalcular }) {
           />
         </label>
         <label className="campo">
-          <span>μ — tasa de servicio</span>
+          <span><Mate texto="μ" /> — tasa de servicio</span>
           <input
             type="text"
             inputMode="decimal"
@@ -126,28 +127,28 @@ function DatosColas({ onCalcular }) {
 
         {(modelo === 'mms' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
           <label className="campo">
-            <span>S — número de servidores</span>
+            <span><Mate texto="S" /> — número de servidores</span>
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
           </label>
         )}
 
         {(modelo === 'mm1k' || modelo === 'mmsk') && (
           <label className="campo">
-            <span>K — capacidad del sistema</span>
+            <span><Mate texto="K" /> — capacidad del sistema</span>
             <input type="number" value={capacidad} onChange={(e) => setCapacidad(e.target.value)} />
           </label>
         )}
 
         {(modelo === 'mm1k_ff' || modelo === 'mmsk_ff') && (
           <label className="campo">
-            <span>N (k) — tamaño de población</span>
+            <span><Mate texto="N (k)" /> — tamaño de población</span>
             <input type="number" value={tamanoPoblacion} onChange={(e) => setTamanoPoblacion(e.target.value)} />
           </label>
         )}
         
         {modelo === 'mg1' && (
           <label className="campo">
-            <span>σ — desv. estándar del servicio</span>
+            <span><Mate texto="σ" /> — desv. estándar del servicio</span>
             <input
               type="text"
               inputMode="decimal"
@@ -160,7 +161,7 @@ function DatosColas({ onCalcular }) {
 
         {modelo === 'mek1' && (
           <label className="campo">
-            <span>Eₖ — orden Erlang</span>
+            <span><Mate texto="Eₖ" /> — orden Erlang</span>
             <input
               type="number"
               placeholder='Eₖ entero ≥ 1'
@@ -175,7 +176,7 @@ function DatosColas({ onCalcular }) {
         <span className="bloque-titulo">Costos — opcional</span>
         <div className="grid-campos">
           <label className="campo">
-            <span>Cs — costo del servidor</span>
+            <span><Mate texto="Cs" /> — costo del servidor</span>
             <input
               type="text"
               inputMode="decimal"
@@ -185,7 +186,7 @@ function DatosColas({ onCalcular }) {
             />
           </label>
           <label className="campo">
-            <span>Cq — costo de espera / paro</span>
+            <span><Mate texto="Cq" /> — costo de espera / paro</span>
             <input
               type="text"
               inputMode="decimal"

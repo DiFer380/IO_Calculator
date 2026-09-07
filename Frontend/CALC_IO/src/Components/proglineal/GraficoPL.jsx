@@ -3,6 +3,9 @@
 // su valor óptimo. El backend manda los segmentos ya recortados a la ventana,
 // así que aquí solo se escalan a píxeles.
 
+import Mate from '../ui/Mate.jsx'
+import { conSubindices } from '../../utils/latex.js'
+
 const ANCHO = 640
 const ALTO = 460
 const MARGEN = { arriba: 18, derecha: 18, abajo: 46, izquierda: 62 }
@@ -77,7 +80,7 @@ function GraficoPL({ grafico }) {
                 fill={PALETA[i % PALETA.length]}
                 className="grafico-etiqueta-recta"
               >
-                {r.id}
+                {conSubindices(r.id)}
               </text>
             </g>
           ))}
@@ -110,10 +113,10 @@ function GraficoPL({ grafico }) {
           ))}
 
           <text x={ANCHO - MARGEN.derecha} y={py(0) + 38} textAnchor="end" className="grafico-eje-nombre">
-            {variables[0]}
+            {conSubindices(variables[0])}
           </text>
           <text x={px(0) - 46} y={MARGEN.arriba + 10} className="grafico-eje-nombre">
-            {variables[1]}
+            {conSubindices(variables[1])}
           </text>
 
           {/* Vértices */}
@@ -127,7 +130,7 @@ function GraficoPL({ grafico }) {
                 x={px(v.x_dec) + 9} y={py(v.y_dec) - 8}
                 className={v.optimo ? 'grafico-etiqueta-optimo' : 'grafico-etiqueta-vertice'}
               >
-                {v.punto}
+                {conSubindices(v.punto)}
               </text>
             </g>
           ))}
@@ -138,13 +141,13 @@ function GraficoPL({ grafico }) {
         {restricciones.map((r, i) => (
           <span className="grafico-leyenda-item" key={r.id}>
             <span className="grafico-leyenda-linea" style={{ background: PALETA[i % PALETA.length] }} />
-            <strong>{r.id}</strong>&nbsp;{r.etiqueta}
+            <strong><Mate texto={r.id} /></strong>&nbsp;<Mate texto={r.etiqueta} />
           </span>
         ))}
         {rectasObjetivo.map((recta) => (
           <span className="grafico-leyenda-item" key={recta.etiqueta}>
             <span className="grafico-leyenda-linea grafico-leyenda-linea--objetivo" />
-            F.O. en el óptimo: {recta.etiqueta}
+            F.O. en el óptimo: <Mate texto={recta.etiqueta} />
           </span>
         ))}
         {poligono.length > 2 && (

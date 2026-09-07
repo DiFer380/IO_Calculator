@@ -1,4 +1,5 @@
 import { EstadoVacio } from '../ui/Formulario.jsx'
+import Mate from '../ui/Mate.jsx'
 import GraficoPL from '../proglineal/GraficoPL.jsx'
 import IteracionPL from '../proglineal/IteracionPL.jsx'
 import TablaSimplex from '../proglineal/TablaSimplex.jsx'
@@ -14,7 +15,7 @@ function Seccion({ titulo, descripcion, children, abierta = true }) {
   return (
     <details className="seccion-pl" open={abierta}>
       <summary className="seccion-pl-titulo">{titulo}</summary>
-      {descripcion && <p className="seccion-pl-descripcion">{descripcion}</p>}
+      {descripcion && <p className="seccion-pl-descripcion"><Mate texto={descripcion} /></p>}
       {children}
     </details>
   )
@@ -24,13 +25,17 @@ function BloqueModelo({ modelo, normalizacion }) {
   return (
     <>
       <div className="modelo-pl">
-        <p className="modelo-pl-linea"><span>f.o.</span><code>{modelo.objetivo}</code></p>
+        <p className="modelo-pl-linea">
+          <span>f.o.</span><Mate className="expresion" texto={modelo.objetivo} grande />
+        </p>
         {modelo.restricciones.map((r, i) => (
           <p className="modelo-pl-linea" key={i}>
-            <span>{i === 0 ? 'S.a.' : ''}</span><code>{r}</code>
+            <span>{i === 0 ? 'S.a.' : ''}</span><Mate className="expresion" texto={r} grande />
           </p>
         ))}
-        <p className="modelo-pl-linea"><span></span><code>{modelo.no_negatividad}</code></p>
+        <p className="modelo-pl-linea">
+          <span></span><Mate className="expresion" texto={modelo.no_negatividad} grande />
+        </p>
       </div>
       {normalizacion.length > 0 && (
         <div className="aviso-pl">
@@ -38,7 +43,8 @@ function BloqueModelo({ modelo, normalizacion }) {
           <ul>
             {normalizacion.map((n) => (
               <li key={n.restriccion}>
-                Restricción {n.restriccion}: <code>{n.antes}</code> → <code>{n.despues}</code>. {n.motivo}
+                Restricción {n.restriccion}: <Mate className="expresion" texto={n.antes} /> →{' '}
+                <Mate className="expresion" texto={n.despues} />. {n.motivo}
               </li>
             ))}
           </ul>
@@ -51,7 +57,7 @@ function BloqueModelo({ modelo, normalizacion }) {
 function BloqueEstandar({ estandar }) {
   return (
     <>
-      <p className="seccion-pl-descripcion">{estandar.explicacion}</p>
+      <p className="seccion-pl-descripcion"><Mate texto={estandar.explicacion} /></p>
       <div className="tabla-scroll">
         <table className="tabla-resultado">
           <thead>
@@ -61,19 +67,30 @@ function BloqueEstandar({ estandar }) {
             {estandar.restricciones.map((r) => (
               <tr key={r.numero}>
                 <td>{r.numero}</td>
-                <td>{r.original}</td>
+                <td><Mate texto={r.original} /></td>
                 <td className="celda-nota">
-                  {r.agregadas.map((a) => `${a.signo} ${a.variable} (${a.tipo_texto})`).join(', ')}
+                  {r.agregadas.map((a, i) => (
+                    <span key={a.variable}>
+                      {i > 0 && ', '}
+                      <Mate texto={`${a.signo} ${a.variable}`} /> ({a.tipo_texto})
+                    </span>
+                  ))}
                 </td>
-                <td>{r.ecuacion}</td>
-                <td>{r.basica_inicial}</td>
+                <td><Mate texto={r.ecuacion} /></td>
+                <td><Mate texto={r.basica_inicial} /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p className="seccion-pl-pie">
-        Variables del problema: {estandar.columnas.map((c) => `${c.variable} (${c.tipo_texto})`).join(' · ')}
+        Variables del problema:{' '}
+        {estandar.columnas.map((c, i) => (
+          <span key={c.variable}>
+            {i > 0 && ' · '}
+            <Mate texto={c.variable} /> ({c.tipo_texto})
+          </span>
+        ))}
       </p>
     </>
   )
@@ -90,19 +107,20 @@ function BloqueGrafico({ grafico }) {
           <thead>
             <tr>
               <th>#</th><th>Restricción</th><th>Recta</th>
-              <th>Corte eje {grafico.variables[0]}</th><th>Corte eje {grafico.variables[1]}</th>
+              <th>Corte eje <Mate texto={grafico.variables[0]} /></th>
+              <th>Corte eje <Mate texto={grafico.variables[1]} /></th>
               <th>Semiplano</th>
             </tr>
           </thead>
           <tbody>
             {grafico.restricciones.map((r) => (
               <tr key={r.id}>
-                <td>{r.id}</td>
-                <td>{r.etiqueta}</td>
-                <td>{r.ecuacion_recta}</td>
-                <td>{r.corte_eje_x?.texto ?? '—'}</td>
-                <td>{r.corte_eje_y?.texto ?? '—'}</td>
-                <td className="celda-nota">{r.prueba_origen.explicacion}</td>
+                <td><Mate texto={r.id} /></td>
+                <td><Mate texto={r.etiqueta} /></td>
+                <td><Mate texto={r.ecuacion_recta} /></td>
+                <td>{r.corte_eje_x ? <Mate texto={r.corte_eje_x.texto} /> : '—'}</td>
+                <td>{r.corte_eje_y ? <Mate texto={r.corte_eje_y.texto} /> : '—'}</td>
+                <td className="celda-nota"><Mate texto={r.prueba_origen.explicacion} /></td>
               </tr>
             ))}
           </tbody>
@@ -118,11 +136,15 @@ function BloqueGrafico({ grafico }) {
           <tbody>
             {grafico.candidatos.map((c) => (
               <tr key={`${c.x}|${c.y}`} className={c.factible ? 'fila-factible' : 'fila-descartada'}>
-                <td>{c.punto}</td>
-                <td className="celda-nota">{c.origen}</td>
+                <td><Mate texto={c.punto} /></td>
+                <td className="celda-nota"><Mate texto={c.origen} /></td>
                 <td>{c.factible ? 'Sí' : 'No'}</td>
                 <td className="celda-nota">
-                  {c.factible ? 'Cumple todas las restricciones y la no negatividad.' : c.fallas.join(' · ')}
+                  {c.factible
+                    ? 'Cumple todas las restricciones y la no negatividad.'
+                    : c.fallas.map((falla, i) => (
+                      <span key={i}>{i > 0 && ' · '}<Mate texto={falla} /></span>
+                    ))}
                 </td>
               </tr>
             ))}
@@ -136,14 +158,14 @@ function BloqueGrafico({ grafico }) {
           <div className="tabla-scroll">
             <table className="tabla-resultado">
               <thead>
-                <tr><th>Vértice</th><th>Sustitución</th><th>Z</th></tr>
+                <tr><th>Vértice</th><th>Sustitución</th><th><Mate texto="Z" /></th></tr>
               </thead>
               <tbody>
                 {grafico.vertices.map((v) => (
                   <tr key={v.punto} className={v.optimo ? 'fila-optima' : undefined}>
-                    <td>{v.punto}</td>
-                    <td>{v.sustitucion}</td>
-                    <td><strong>{v.z}</strong>{v.optimo ? ' ← óptimo' : ''}</td>
+                    <td><Mate texto={v.punto} /></td>
+                    <td><Mate texto={v.sustitucion} /></td>
+                    <td><strong><Mate texto={v.z} /></strong>{v.optimo ? ' ← óptimo' : ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -154,10 +176,10 @@ function BloqueGrafico({ grafico }) {
 
       {grafico.direccion_no_acotada && (
         <div className="aviso-pl aviso-pl--alerta">
-          <strong>Región no acotada.</strong> {grafico.direccion_no_acotada.explicacion}
+          <strong>Región no acotada.</strong> <Mate texto={grafico.direccion_no_acotada.explicacion} />
         </div>
       )}
-      <p className="seccion-pl-conclusion">{grafico.conclusion}</p>
+      <p className="seccion-pl-conclusion"><Mate texto={grafico.conclusion} /></p>
     </>
   )
 }
@@ -166,25 +188,35 @@ function BloqueFase({ fase }) {
   return (
     <div className="fase-pl">
       <h4 className="fase-pl-titulo">{fase.nombre}</h4>
-      <p className="seccion-pl-descripcion">{fase.descripcion}</p>
+      <p className="seccion-pl-descripcion"><Mate texto={fase.descripcion} /></p>
 
       {fase.transicion && (
         <div className="aviso-pl">
           <strong>Paso a la Fase 2:</strong> se eliminan las columnas{' '}
-          {fase.transicion.columnas_eliminadas.join(', ')}.
-          {fase.transicion.notas.map((n, i) => <div key={i}>{n}</div>)}
+          {fase.transicion.columnas_eliminadas.map((columna, i) => (
+            <span key={columna}>{i > 0 && ', '}<Mate texto={columna} /></span>
+          ))}.
+          {fase.transicion.notas.map((n, i) => <div key={i}><Mate texto={n} /></div>)}
           {fase.transicion.operaciones.length > 0 && (
             <ul className="lista-operaciones">
-              {fase.transicion.operaciones.map((op, i) => <li key={i}><code>{op}</code></li>)}
+              {fase.transicion.operaciones.map((op, i) => (
+                <li key={i}><Mate className="expresion" texto={op} /></li>
+              ))}
             </ul>
           )}
         </div>
       )}
 
       <div className="fila-objetivo-pl">
-        <p><span>Función objetivo:</span> <code>{fase.fila_objetivo.original}</code></p>
-        <p><span>Despejada e igualada a cero:</span> <code>{fase.fila_objetivo.despejada}</code></p>
-        <p className="seccion-pl-pie">{fase.fila_objetivo.explicacion}</p>
+        <p>
+          <span>Función objetivo:</span>{' '}
+          <Mate className="expresion" texto={fase.fila_objetivo.original} grande />
+        </p>
+        <p>
+          <span>Despejada e igualada a cero:</span>{' '}
+          <Mate className="expresion" texto={fase.fila_objetivo.despejada} grande />
+        </p>
+        <p className="seccion-pl-pie"><Mate texto={fase.fila_objetivo.explicacion} /></p>
       </div>
 
       {fase.tabla_sin_canonizar && (
@@ -197,13 +229,15 @@ function BloqueFase({ fase }) {
       {fase.canonizacion.necesaria ? (
         <div className="iteracion-paso">
           <span className="iteracion-paso-titulo">Canonización de la fila objetivo</span>
-          <p>{fase.canonizacion.explicacion}</p>
+          <p><Mate texto={fase.canonizacion.explicacion} /></p>
           <ul className="lista-operaciones">
-            {fase.canonizacion.operaciones.map((op, i) => <li key={i}><code>{op}</code></li>)}
+            {fase.canonizacion.operaciones.map((op, i) => (
+              <li key={i}><Mate className="expresion" texto={op} /></li>
+            ))}
           </ul>
         </div>
       ) : (
-        <p className="seccion-pl-pie">{fase.canonizacion.explicacion}</p>
+        <p className="seccion-pl-pie"><Mate texto={fase.canonizacion.explicacion} /></p>
       )}
 
       <TablaSimplex tabla={fase.tabla_inicial} titulo="Tabla de arranque" nota={fase.nota_comparacion} />
@@ -214,7 +248,7 @@ function BloqueFase({ fase }) {
 
       {fase.r0 !== undefined && (
         <p className={`seccion-pl-conclusion ${fase.factible ? '' : 'seccion-pl-conclusion--alerta'}`}>
-          r₀ = {fase.r0}. {fase.conclusion}
+          <Mate texto={`r₀ = ${fase.r0}`} />. <Mate texto={fase.conclusion} />
         </p>
       )}
     </div>
@@ -238,7 +272,7 @@ function ResultadoProgLineal({ data }) {
       <div className="tarjetas-resumen">
         {resumen.filter((f) => !f.secundario).map((fila) => (
           <div className={`tarjeta ${fila.destacado ? 'tarjeta--destacada' : ''}`} key={fila.etiqueta}>
-            <span className="tarjeta-label">{fila.etiqueta}</span>
+            <span className="tarjeta-label"><Mate texto={fila.etiqueta} /></span>
             <span className={`tarjeta-valor ${typeof fila.valor === 'string' && fila.valor.length > 12 ? 'tarjeta-valor--texto' : ''}`}>
               {fila.valor}
             </span>
@@ -250,10 +284,10 @@ function ResultadoProgLineal({ data }) {
       </div>
 
       {solucion.estado === 'optimo' && (
-        <p className="seccion-pl-conclusion">{solucion.interpretacion}</p>
+        <p className="seccion-pl-conclusion"><Mate texto={solucion.interpretacion} /></p>
       )}
       {data.notas?.map((nota, i) => (
-        <div className="aviso-pl aviso-pl--alerta" key={i}>{nota}</div>
+        <div className="aviso-pl aviso-pl--alerta" key={i}><Mate texto={nota} /></div>
       ))}
 
       <Seccion
@@ -261,7 +295,7 @@ function ResultadoProgLineal({ data }) {
         descripcion={data.cuando_se_usa}
         abierta={false}
       >
-        <p className="seccion-pl-descripcion">{seleccion.explicacion}</p>
+        <p className="seccion-pl-descripcion"><Mate texto={seleccion.explicacion} /></p>
         <div className="tabla-scroll">
           <table className="tabla-resultado">
             <thead><tr><th>Método</th><th>¿Aplica?</th><th>Motivo</th></tr></thead>
@@ -270,7 +304,7 @@ function ResultadoProgLineal({ data }) {
                 <tr key={m.clave} className={m.clave === seleccion.usado ? 'fila-optima' : undefined}>
                   <td>{m.nombre}{m.clave === seleccion.usado ? ' ←' : ''}</td>
                   <td>{m.aplica ? 'Sí' : 'No'}</td>
-                  <td className="celda-nota">{m.motivo}</td>
+                  <td className="celda-nota"><Mate texto={m.motivo} /></td>
                 </tr>
               ))}
             </tbody>
@@ -295,7 +329,7 @@ function ResultadoProgLineal({ data }) {
       {fases.length > 0 && (
         <Seccion titulo="3. Procedimiento paso a paso">
           {fases.map((fase) => <BloqueFase key={fase.nombre} fase={fase} />)}
-          <p className="seccion-pl-conclusion">{data.conclusion}</p>
+          <p className="seccion-pl-conclusion"><Mate texto={data.conclusion} /></p>
         </Seccion>
       )}
 
@@ -307,18 +341,18 @@ function ResultadoProgLineal({ data }) {
               <tbody>
                 {solucion.variables.map((v) => (
                   <tr key={v.variable}>
-                    <td><strong>{v.variable}</strong></td>
+                    <td><strong><Mate texto={v.variable} /></strong></td>
                     <td>decisión</td>
-                    <td>{v.valor}</td>
+                    <td><Mate texto={v.valor} /></td>
                     <td className="celda-nota">{v.basica ? 'Variable básica' : 'No básica → vale 0'}</td>
                   </tr>
                 ))}
                 {solucion.auxiliares.map((a) => (
                   <tr key={a.variable}>
-                    <td>{a.variable}</td>
+                    <td><Mate texto={a.variable} /></td>
                     <td>{a.tipo_texto}</td>
-                    <td>{a.valor}</td>
-                    <td className="celda-nota">{a.interpretacion}</td>
+                    <td><Mate texto={a.valor} /></td>
+                    <td className="celda-nota"><Mate texto={a.interpretacion} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -335,9 +369,9 @@ function ResultadoProgLineal({ data }) {
               <tbody>
                 {comprobacion.filas.map((f, i) => (
                   <tr key={i} className={f.cumple ? undefined : 'fila-descartada'}>
-                    <td>{f.descripcion}</td>
-                    <td>{f.sustitucion}</td>
-                    <td>{f.resultado}</td>
+                    <td><Mate texto={f.descripcion} /></td>
+                    <td><Mate texto={f.sustitucion} /></td>
+                    <td><Mate texto={f.resultado} /></td>
                     <td>{f.cumple ? '✓' : '✗'}</td>
                   </tr>
                 ))}

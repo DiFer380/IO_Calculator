@@ -1,31 +1,46 @@
 import { EstadoVacio } from '../ui/Formulario.jsx'
+import Mate from '../ui/Mate.jsx'
 import PasosProcedimiento from '../ui/PasosProcedimiento.jsx'
 
 // data esperado: { modelo, parametros, metricas: {...}, distribucion_probabilidades, pasos }
 // metricas trae siempre las mismas claves para todos los modelos; las que no
 // aplican al modelo elegido vienen en null y se filtran antes de mostrarse.
+// Cada etiqueta se parte en el símbolo (se dibuja con KaTeX) y su descripción.
 const etiquetas = {
-  rho: 'ρ — utilización',
-  P0: 'P0 — probabilidad de sistema vacío',
-  L: 'L — clientes en el sistema',
-  Lq: 'Lq — clientes en cola',
-  W: 'W — tiempo en el sistema',
-  Wq: 'Wq — tiempo en cola',
-  lambda_efectiva: 'λ̄ — tasa de llegada efectiva',
-  probabilidad_sistema_lleno: 'P(sistema lleno)',
-  probabilidad_espera: 'Pw — probabilidad de espera',
-  utilizacion_porcentual: 'Utilización (%)',
+  rho: ['ρ', 'utilización'],
+  P0: ['P0', 'probabilidad de sistema vacío'],
+  L: ['L', 'clientes en el sistema'],
+  Lq: ['Lq', 'clientes en cola'],
+  W: ['W', 'tiempo en el sistema'],
+  Wq: ['Wq', 'tiempo en cola'],
+  lambda_efectiva: ['λ̄', 'tasa de llegada efectiva'],
+  probabilidad_sistema_lleno: ['P', 'probabilidad de sistema lleno'],
+  probabilidad_espera: ['Pw', 'probabilidad de espera'],
+  utilizacion_porcentual: ['ρ %', 'utilización porcentual'],
 }
 
 // Los costos son opcionales: vienen en null cuando el problema no los incluye.
 const etiquetasCostos = {
-  costo_unitario_total: 'Ct — costo unitario total',
-  servidores_ocupados: 'Servidores ocupados (Ls - Lq)',
-  servidores_ociosos: 'Servidores ociosos (S - Ls + Lq)',
-  costo_total_servicio: 'CTS — costo total de servicio',
-  costo_total_ociosos: 'CTS̄ — costo total de ociosos',
-  costo_total_espera: 'CTQ — costo total de espera',
-  costo_total: 'CTT — costo total',
+  costo_unitario_total: ['Ct', 'costo unitario total'],
+  servidores_ocupados: ['Ls - Lq', 'servidores ocupados'],
+  servidores_ociosos: ['S - Ls + Lq', 'servidores ociosos'],
+  costo_total_servicio: ['CTS', 'costo total de servicio'],
+  costo_total_ociosos: ['CTS̄', 'costo total de ociosos'],
+  costo_total_espera: ['CTQ', 'costo total de espera'],
+  costo_total: ['CTT', 'costo total'],
+}
+
+function Tarjeta({ etiqueta, valor, destacada }) {
+  const [simbolo, descripcion] = etiqueta
+  return (
+    <div className={`tarjeta ${destacada ? 'tarjeta--destacada' : ''}`}>
+      <span className="tarjeta-label">
+        <Mate texto={simbolo} />
+        {descripcion && <span className="tarjeta-descripcion"> — {descripcion}</span>}
+      </span>
+      <span className="tarjeta-valor">{valor}</span>
+    </div>
+  )
 }
 
 function ResultadoColas({ data }) {
@@ -40,20 +55,20 @@ function ResultadoColas({ data }) {
   )
 
   const parametros = Object.entries(data.parametros ?? {}).filter(
-    ([key, valor]) => key ==='orden_erlang' && valor !== null,
+    ([key, valor]) => key === 'orden_erlang' && valor !== null,
   )
 
   return (
     <div className="panel-resultado">
       {data.modelo === 'mek1' && (
-        <span className='tarjeta-label' style={{ fontWeight: 'bold'}}>Orden Erlang truncado a {parametros.map(([key, valor]) => valor)}. Eₖ entero ≥ 1</span>
+        <span className="tarjeta-label" style={{ fontWeight: 'bold' }}>
+          Orden Erlang truncado a {parametros.map(([, valor]) => valor)}.{' '}
+          <Mate texto="Eₖ" /> entero <Mate texto="≥ 1" />
+        </span>
       )}
       <div className="tarjetas-resumen">
         {metricas.map(([key, valor]) => (
-          <div className="tarjeta" key={key}>
-            <span className="tarjeta-label">{etiquetas[key]}</span>
-            <span className="tarjeta-valor">{valor}</span>
-          </div>
+          <Tarjeta key={key} etiqueta={etiquetas[key]} valor={valor} />
         ))}
       </div>
 
@@ -62,13 +77,12 @@ function ResultadoColas({ data }) {
           <span className="bloque-titulo">Costos</span>
           <div className="tarjetas-resumen">
             {costos.map(([key, valor]) => (
-              <div
-                className={`tarjeta ${key === 'costo_total' ? 'tarjeta--destacada' : ''}`}
+              <Tarjeta
                 key={key}
-              >
-                <span className="tarjeta-label">{etiquetasCostos[key]}</span>
-                <span className="tarjeta-valor">{valor}</span>
-              </div>
+                etiqueta={etiquetasCostos[key]}
+                valor={valor}
+                destacada={key === 'costo_total'}
+              />
             ))}
           </div>
         </div>
