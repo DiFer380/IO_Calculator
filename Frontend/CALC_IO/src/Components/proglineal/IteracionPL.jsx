@@ -18,7 +18,7 @@ function IteracionPL({ iteracion }) {
         {sale && (
           <span className="iteracion-resumen">
             entra <strong><Mate texto={entra} /></strong> · sale <strong><Mate texto={sale} /></strong>
-            {' '}· pivote <strong><Mate texto={pivote} /></strong>
+            {' '}· pivote <strong><Mate texto={pivote} forzar /></strong>
           </span>
         )}
       </div>
@@ -29,7 +29,7 @@ function IteracionPL({ iteracion }) {
         <span className="iteracion-paso-titulo">1. Columna pivote (variable que entra)</span>
         <p><Mate texto={criterio} /></p>
         <p>
-          El coeficiente elegido es <Mate className="expresion" texto={coefEntrante} />, en la
+          El coeficiente elegido es <Mate className="expresion" texto={coefEntrante} forzar />, en la
           columna de <strong><Mate texto={entra} /></strong>.
         </p>
         {reglaBland && (
@@ -62,9 +62,11 @@ function IteracionPL({ iteracion }) {
               {razones.map((r) => (
                 <tr key={r.fila} className={sale === r.fila ? 'fila-pivote' : undefined}>
                   <td><Mate texto={r.fila} /></td>
-                  <td><Mate texto={r.numerador} /></td>
-                  <td><Mate texto={r.denominador} /></td>
-                  <td>{r.razon === null || r.razon === undefined ? '—' : <Mate texto={r.razon} />}</td>
+                  <td><Mate texto={r.numerador} forzar /></td>
+                  <td><Mate texto={r.denominador} forzar /></td>
+                  <td>
+                    {r.razon === null || r.razon === undefined ? '—' : <Mate texto={r.razon} forzar />}
+                  </td>
                   <td className="celda-nota">
                     {r.nota || (sale === r.fila ? 'Razón mínima → sale de la base' : '')}
                   </td>
@@ -80,7 +82,7 @@ function IteracionPL({ iteracion }) {
       {operaciones && operaciones.length > 0 && (
         <div className="iteracion-paso">
           <span className="iteracion-paso-titulo">
-            3. Pivoteo — elemento pivote <Mate texto={pivote} />
+            3. Pivoteo — elemento pivote <Mate texto={pivote} forzar />
           </span>
           <p>
             Se vuelve 1 el elemento pivote y 0 el resto de su columna. <Mate texto={entra} />{' '}

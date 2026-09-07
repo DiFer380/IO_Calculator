@@ -265,7 +265,7 @@ function ResultadoProgLineal({ data }) {
   return (
     <div className="panel-resultado panel-pl">
       <div className={`banda-estado ${CLASE_ESTADO[data.estado] ?? ''}`}>
-        <strong><Mate texto={solucion.estado_texto} /></strong>
+        <strong>{solucion.estado_texto}</strong>
         <span>{data.metodo_nombre}</span>
       </div>
 
@@ -273,12 +273,11 @@ function ResultadoProgLineal({ data }) {
         {resumen.filter((f) => !f.secundario).map((fila) => (
           <div className={`tarjeta ${fila.destacado ? 'tarjeta--destacada' : ''}`} key={fila.etiqueta}>
             <span className="tarjeta-label"><Mate texto={fila.etiqueta} /></span>
-            <Mate
-              className={`tarjeta-valor ${typeof fila.valor === 'string' && fila.valor.length > 12 ? 'tarjeta-valor--texto' : ''}`}
-              texto={fila.valor}
-            />
+            <span className={`tarjeta-valor ${typeof fila.valor === 'string' && fila.valor.length > 12 ? 'tarjeta-valor--texto' : ''}`}>
+              {fila.valor}
+            </span>
             {fila.decimal !== undefined && String(fila.decimal) !== fila.valor && (
-              <span className="tarjeta-decimal"><Mate texto={`≈ ${fila.decimal}`} /></span>
+              <span className="tarjeta-decimal">≈ {fila.decimal}</span>
             )}
           </div>
         ))}

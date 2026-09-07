@@ -14,7 +14,7 @@ const etiquetas = {
   W: ['W', 'tiempo en el sistema'],
   Wq: ['Wq', 'tiempo en cola'],
   lambda_efectiva: ['λ̄', 'tasa de llegada efectiva'],
-  probabilidad_sistema_lleno: ['P(sistema lleno)', ''],
+  probabilidad_sistema_lleno: ['P', 'probabilidad de sistema lleno'],
   probabilidad_espera: ['Pw', 'probabilidad de espera'],
   utilizacion_porcentual: ['ρ %', 'utilización porcentual'],
 }
@@ -38,7 +38,7 @@ function Tarjeta({ etiqueta, valor, destacada }) {
         <Mate texto={simbolo} />
         {descripcion && <span className="tarjeta-descripcion"> — {descripcion}</span>}
       </span>
-      <Mate className="tarjeta-valor" texto={valor} />
+      <span className="tarjeta-valor">{valor}</span>
     </div>
   )
 }

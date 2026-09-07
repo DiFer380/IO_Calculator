@@ -4,15 +4,15 @@ import Mate from '../ui/Mate.jsx'
 import { API_URL } from '../../utils/Api.js'
 
 const modelos = [
-  { key: 'mm1', nombre: 'M/M/1', latex: '\\mathrm{M/M/1}' },                       // Fuente infinita, cola infinita, servidor simple
-  { key: 'mms', nombre: 'M/M/S', latex: '\\mathrm{M/M/S}' },                       // Fuente infinita, cola infinita, servidor múltiple
-  { key: 'mm1k', nombre: 'M/M/1/k', latex: '\\mathrm{M/M/1/K}' },                  // Fuente infinita, cola finita, servidor simple
-  { key: 'mmsk', nombre: 'M/M/S/K', latex: '\\mathrm{M/M/S/K}' },                  // Fuente infinita, cola finita, servidor múltiple
-  { key: 'mm1k_ff', nombre: 'M/M/1/K_FF', latex: '\\mathrm{M/M/1/K}_{\\mathrm{FF}}' },  // Fuente finita, cola finita, servidor simple
-  { key: 'mmsk_ff', nombre: 'M/M/S/K_FF', latex: '\\mathrm{M/M/S/K}_{\\mathrm{FF}}' },  // Fuente finita, cola finita, servidor múltiple
-  { key: 'mg1', nombre: 'M/G/1', latex: '\\mathrm{M/G/1}' },
-  { key: 'md1', nombre: 'M/D/1', latex: '\\mathrm{M/D/1}' },
-  { key: 'mek1', nombre: 'M/Ek/1', latex: '\\mathrm{M/E}_{k}\\mathrm{/1}' },        // Erlang
+  { key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
+  { key: 'mms', nombre: 'M/M/S' },                                          // Fuente infinita, cola infinita, servidor múltiple
+  { key: 'mm1k', nombre: 'M/M/1/k' },                                       // Fuente infinita, cola finita, servidor simple
+  { key: 'mmsk', nombre: 'M/M/S/K' },                  // Fuente infinita, cola finita, servidor múltiple
+  { key: 'mm1k_ff', nombre: 'M/M/1/K_FF' },                             // Fuente finita, cola finita, servidor simple
+  { key: 'mmsk_ff', nombre: 'M/M/S/K_FF' },          // Fuente finita, cola finita, servidor múltiple
+  { key: 'mg1', nombre: 'M/G/1' },
+  { key: 'md1', nombre: 'M/D/1' },
+  { key: 'mek1', nombre: 'M/Ek/1' },                   // Erlang
 ]
 
 function DatosColas({ onCalcular }) {
@@ -98,7 +98,7 @@ function DatosColas({ onCalcular }) {
             className={`chip-modelo ${modelo === m.key ? 'activo' : ''}`}
             onClick={() => seleccionarModelo(m.key)}
           >
-            <Mate texto={m.nombre} latex={m.latex} />
+            {m.nombre}
           </button>
         ))}
       </div>

@@ -35,7 +35,7 @@ function TablaSimplex({ tabla, titulo, entra, sale, nota }) {
                   <th scope="row" className="celda-basica"><Mate texto={fila.basica} /></th>
                   {fila.celdas.map((celda, i) => (
                     <td key={i} className={i + 1 === columnaPivote ? 'col-pivote' : undefined}>
-                      <Mate texto={celda} />
+                      <Mate texto={celda} forzar />
                     </td>
                   ))}
                 </tr>

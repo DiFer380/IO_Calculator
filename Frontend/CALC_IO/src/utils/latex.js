@@ -502,15 +502,21 @@ function clasificar(tokens) {
   return marcas
 }
 
-// Una tanda que solo trae paréntesis o comas sueltas no vale la pena pasarla
-// por KaTeX: se deja como texto.
+// Lo que convierte a una tanda en notación: un nombre de variable, un símbolo
+// o una operación. Un número pelado no cuenta —"Sobraron 1 unidades",
+// "Restricción 1", "(60, 30)"— porque es un dato, no una fórmula, y componerlo
+// con KaTeX solo lo saca de la tipografía de su párrafo.
+const SENALES_DE_NOTACION = [
+  'id', 'suma', 'rel', 'adit', 'mult', 'div', 'entre', 'sup', 'sub', 'ldots',
+]
+
 function vaciaDeMatematica(tokens) {
   if (tokens.length === 1) {
     const unico = tokens[0]
     if (unico.tipo === 'palabra') return true
     if (unico.tipo === 'id' && CONECTORES.has(unico.latex)) return true
   }
-  return !tokens.some((t) => ['numero', 'id', 'suma', 'rel', 'adit', 'mult', 'div', 'sup', 'sub', 'ldots'].includes(t.tipo))
+  return !tokens.some((t) => SENALES_DE_NOTACION.includes(t.tipo))
 }
 
 /**
