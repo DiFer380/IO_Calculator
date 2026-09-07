@@ -4,12 +4,16 @@ import { useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import DatosMetodo from './Components/DatosMetodo.jsx'
 import Resultados from './Components/Resultados.jsx'
+import Equipo from './Components/Equipo.jsx'
+import Footer from './Components/Footer.jsx'
 import { metodos } from './Components/metodos/registro.js'
 
 const CLAVE_TEMA = 'calculag-tema'
 
-// El script inline en index.html ya aplicó el tema correcto sobre <html>
-// antes de este primer render (para evitar el parpadeo); acá solo lo leemos.
+function obtenerPaginaDesdeHash() {
+  return window.location.hash === '#equipo' ? 'equipo' : 'calculadora'
+}
+
 function obtenerTemaInicial() {
   try {
     const actual = document.documentElement.getAttribute('data-theme')
@@ -20,24 +24,24 @@ function obtenerTemaInicial() {
 
 function IconoSol() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.25a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM7.5 12a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM18.894 6.166a.75.75 0 0 0-1.06-1.06l-1.591 1.59a.75.75 0 1 0 1.06 1.061l1.591-1.59ZM21.75 12a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1 0-1.5H21a.75.75 0 0 1 .75.75ZM17.834 18.894a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 0 0-1.061 1.06l1.59 1.591ZM12 18a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-2.25A.75.75 0 0 1 12 18ZM7.758 17.303a.75.75 0 0 0-1.061-1.06l-1.591 1.59a.75.75 0 0 0 1.06 1.061l1.591-1.59ZM6 12a.75.75 0 0 1-.75.75H3a.75.75 0 0 1 0-1.5h2.25A.75.75 0 0 1 6 12ZM6.697 7.757a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 0 0-1.061 1.06l1.59 1.591Z"
+      />
     </svg>
   )
 }
 
 function IconoLuna() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.98 10.503 10.503 0 0 1-9.694 6.46c-5.799 0-10.5-4.7-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 0 1 .818.162Z"
+      />
     </svg>
   )
 }
@@ -51,6 +55,15 @@ function App() {
   )
   const [resultados, setResultados] = useState({})
   const [tema, setTema] = useState(obtenerTemaInicial)
+  const [pagina, setPagina] = useState(obtenerPaginaDesdeHash)
+
+  useEffect(() => {
+    function alCambiarHash() {
+      setPagina(obtenerPaginaDesdeHash())
+    }
+    window.addEventListener('hashchange', alCambiarHash)
+    return () => window.removeEventListener('hashchange', alCambiarHash)
+  }, [])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', tema)
@@ -117,23 +130,46 @@ function App() {
   const resultadoActivo = resultados[activeMethodIndex] ?? null
   const {PanelExtra} = metodoActivo
 
+  const botonTema = (
+    <button
+      type="button"
+      className="btn-tema"
+      onClick={alternarTema}
+      title={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+      aria-label={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+    >
+      {tema === 'dark' ? <IconoSol /> : <IconoLuna />}
+    </button>
+  )
+
+  if (pagina === 'equipo') {
+    return (
+      <div className="calculadora">
+        <nav className="navbar">
+          <a href="#" className="navbar-brand">
+            <img src="/CalcuLag.svg" className='brand-icono' />
+            <span className="brand-nombre">Calculag</span>
+          </a>
+          <span className="navbar-ruta">Quiénes somos</span>
+          {botonTema}
+        </nav>
+
+        <Equipo />
+
+        <Footer pagina={pagina} />
+      </div>
+    )
+  }
+
   return (
     <div className="calculadora">
       <nav className="navbar">
-        <div className="navbar-brand">
+        <a href="#" className="navbar-brand">
           <img src="/CalcuLag.svg" className='brand-icono' />
           <span className="brand-nombre">Calculag</span>
-        </div>
+        </a>
         <span className="navbar-ruta">{metodoActivo.nombre}</span>
-        <button
-          type="button"
-          className="btn-tema"
-          onClick={alternarTema}
-          title={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          aria-label={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-        >
-          {tema === 'dark' ? <IconoSol /> : <IconoLuna />}
-        </button>
+        {botonTema}
       </nav>
 
       <div className="calculadora-container">
@@ -166,6 +202,8 @@ function App() {
           <Resultados metodoActivo={activeMethodIndex} resultado={resultados[activeMethodIndex] ?? null} />
         </main>
       </div>
+
+      <Footer pagina={pagina} />
     </div>
   )
 }
