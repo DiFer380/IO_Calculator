@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { resolverProbabilidad } from '../utils/probabilidad.js'
+import Mate from './ui/Mate.jsx'
 
 const modelosConProbabilidad = new Set(['mm1', 'mms', 'mm1k', 'mmsk', 'mm1k_ff', 'mmsk_ff'])
+
+// El <select> guarda el operador en ASCII ('<=') porque es lo que espera
+// resolverProbabilidad; para mostrarlo se usa el símbolo de verdad.
+const SIMBOLOS_OPERADOR = { '=': '=', '<': '<', '<=': '≤', '>': '>', '>=': '≥' }
 
 function PanelProbabilidad({ resultado }) {
     const [n, setN] = useState('')
@@ -23,7 +28,7 @@ function PanelProbabilidad({ resultado }) {
         <div className="panel-probabilidad">
         <span className="panel-probabilidad__titulo">Consultar probabilidad</span>
         <div className="panel-probabilidad__campos">
-            <span>P(N</span>
+            <Mate latex="P(N" />
             <select value={operador} onChange={(e) => setOperador(e.target.value)}>
             <option value="=">=</option>
             <option value="<">&lt;</option>
@@ -32,7 +37,7 @@ function PanelProbabilidad({ resultado }) {
             <option value=">=">≥</option>
             </select>
             <input type="number" min="0" max={rangoMax} value={n} onChange={(e) => setN(e.target.value)} />
-            <span>)</span>
+            <Mate latex=")" />
             
             <label className="campo">
                 <span>Decimales</span>
@@ -46,8 +51,12 @@ function PanelProbabilidad({ resultado }) {
         </div>
 
 
-        {fueraDeRango && <small>Solo se calcularon valores hasta n = {rangoMax}.</small>}
-        {valor !== null && <strong>P(N{operador === '=' ? '=' : operador}{n}) = {valor}</strong>}
+        {fueraDeRango && (
+            <small>Solo se calcularon valores hasta <Mate texto={`n = ${rangoMax}`} />.</small>
+        )}
+        {valor !== null && (
+            <strong><Mate texto={`P(N ${SIMBOLOS_OPERADOR[operador]} ${n}) = ${valor}`} /></strong>
+        )}
         </div>
     )
 }

@@ -1,3 +1,5 @@
+import Mate from './Mate.jsx'
+
 function PasosProcedimiento({ pasos }) {
   if (!pasos || pasos.length === 0) return null
 
@@ -10,9 +12,9 @@ function PasosProcedimiento({ pasos }) {
             <span className="paso-numero">{index + 1}</span>
             <div className="paso-contenido">
               <span className="paso-titulo">{paso.titulo}</span>
-              <span className="paso-formula">{paso.formula}</span>
-              {paso.sustitucion && <span className="paso-sustitucion">{paso.sustitucion}</span>}
-              <span className="paso-resultado">{paso.resultado}</span>
+              <Mate className="paso-formula" texto={paso.formula} grande />
+              {paso.sustitucion && <Mate className="paso-sustitucion" texto={paso.sustitucion} grande />}
+              <Mate className="paso-resultado" texto={paso.resultado} grande />
             </div>
           </li>
         ))}
