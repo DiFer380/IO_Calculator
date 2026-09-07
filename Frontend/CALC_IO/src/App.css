@@ -572,7 +572,7 @@ select:focus {
   width: 72px;
 }
 
-.par-variable span {
+.par-variable > .mate {
   font-family: var(--font-mono);
   color: var(--text-muted);
   font-size: 13px;
@@ -1160,7 +1160,7 @@ input[type='number'] {
   margin: 0 0 4px;
 }
 
-.modelo-pl-linea span {
+.modelo-pl-linea > span:first-child {
   flex-shrink: 0;
   width: 34px;
   color: var(--text-muted);
@@ -1288,7 +1288,7 @@ input[type='number'] {
 }
 
 .fila-objetivo-pl p { margin: 0 0 4px; }
-.fila-objetivo-pl span { color: var(--text-muted); margin-right: 6px; }
+.fila-objetivo-pl > p > span:first-child { color: var(--text-muted); margin-right: 6px; }
 
 .iteracion-pl {
   border: 1px solid var(--border);
