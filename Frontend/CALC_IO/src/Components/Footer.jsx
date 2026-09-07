@@ -4,7 +4,7 @@ function Footer({ pagina }) {
   return (
     <footer className="footer">
       <p className="footer-texto">
-        Calculag — Proyecto académico de Investigación de Operaciones
+        Calculadora para cursos de Investigación de Operaciones (CCIO)
       </p>
       <a href={enEquipo ? '#' : '#equipo'} className="footer-link">
         {enEquipo ? '← Volver a la calculadora' : '¿Quiénes somos?'}
