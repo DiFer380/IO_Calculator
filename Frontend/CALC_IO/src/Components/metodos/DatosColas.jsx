@@ -4,15 +4,15 @@ import Mate from '../ui/Mate.jsx'
 import { API_URL } from '../../utils/Api.js'
 
 const modelos = [
-  { key: 'mm1', nombre: 'M/M/1' },                                            // Fuente infinita, cola infinita, servidor simple
-  { key: 'mms', nombre: 'M/M/S' },                                          // Fuente infinita, cola infinita, servidor múltiple
-  { key: 'mm1k', nombre: 'M/M/1/k' },                                       // Fuente infinita, cola finita, servidor simple
-  { key: 'mmsk', nombre: 'M/M/S/K' },                  // Fuente infinita, cola finita, servidor múltiple
-  { key: 'mm1k_ff', nombre: 'M/M/1/K_FF' },                             // Fuente finita, cola finita, servidor simple
-  { key: 'mmsk_ff', nombre: 'M/M/S/K_FF' },          // Fuente finita, cola finita, servidor múltiple
-  { key: 'mg1', nombre: 'M/G/1' },
-  { key: 'md1', nombre: 'M/D/1' },
-  { key: 'mek1', nombre: 'M/Ek/1' },                   // Erlang
+  { key: 'mm1', nombre: 'M/M/1', ayuda: 'Un servidor; llegadas Poisson; servicio exponencial; fuente y cola infinitas.' },
+  { key: 'mms', nombre: 'M/M/S', ayuda: 'Varios servidores; llegadas Poisson; servicio exponencial; sin límite de capacidad.' },
+  { key: 'mm1k', nombre: 'M/M/1/k', ayuda: 'Un servidor; capacidad finita del sistema (K); fuente infinita.' },
+  { key: 'mmsk', nombre: 'M/M/S/K', ayuda: 'Varios servidores; capacidad finita del sistema (K); fuente infinita.' },
+  { key: 'mm1k_ff', nombre: 'M/M/1/K_FF', ayuda: 'Un servidor; fuente finita de clientes potenciales (N); población finita.' },
+  { key: 'mmsk_ff', nombre: 'M/M/S/K_FF', ayuda: 'Varios servidores; fuente finita (N); población finita.' },
+  { key: 'mg1', nombre: 'M/G/1', ayuda: 'Un servidor; tiempo de servicio general; necesitas la desviación estándar σ.' },
+  { key: 'md1', nombre: 'M/D/1', ayuda: 'Un servidor; servicio determinístico, con tiempo de servicio fijo.' },
+  { key: 'mek1', nombre: 'M/Ek/1', ayuda: 'Un servidor; servicio Erlang; necesitas el orden Ek.' },
 ]
 
 function DatosColas({ onCalcular }) {
@@ -88,6 +88,8 @@ function DatosColas({ onCalcular }) {
     onCalcular(null)
   }
 
+  const modeloActivo = modelos.find((m) => m.key === modelo) ?? modelos[0]
+
   return (
     <div className="panel-datos">
       <div className="selector-modelo">
@@ -101,6 +103,11 @@ function DatosColas({ onCalcular }) {
             {m.nombre}
           </button>
         ))}
+      </div>
+
+      <div className="modelo-info" aria-live="polite">
+        <span className="modelo-info__titulo">{modeloActivo.nombre}</span>
+        <p className="modelo-info__texto">{modeloActivo.ayuda}</p>
       </div>
 
       <div className="grid-campos">

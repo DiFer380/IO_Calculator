@@ -48,13 +48,17 @@ def calcular(datos, rho: float) -> dict:
         {
             "titulo": "Probabilidad de sistema vacío (P0)",
             "formula": "P0 = 1 / [ Σ_{n=0}^{S} (λ/μ)ⁿ/n! + (λ/μ)^S/S! · Σ_{n=S+1}^{K} (λ/(μS))^(n-S) ]",
-            "sustitucion": f"P0 = 1 / [suma hasta S={s} + término hasta K={k}]",
+            "sustitucion": (
+                f"P0 = 1 / [ Σ_{{n=0}}^{{{s}}} ({lamda}/{mu})^n / n! + ({lamda}/{mu})^{s} / {s}! · Σ_{{n={s}+1}}^{{{k}}} ({lamda}/({mu}·{s}))^(n-{s}) ]"
+            ),
             "resultado": f"P0 = {p0:.{decimales}f}",
         },
         {
             "titulo": "Clientes en cola (Lq)",
             "formula": "Lq = [P0·(λ/μ)^S·ρ] / [S!·(1-ρ)²] · [1 - ρ^(K-S) - (K-S)ρ^(K-S)(1-ρ)]",
-            "sustitucion": f"Lq con S={s}, K={k}, ρ={rho:.{decimales}f}",
+            "sustitucion": (
+                f"Lq = {p0:.{decimales}f} · ({lamda}/{mu})^{s} · {rho:.{decimales}f} / ({s}!·(1-{rho:.{decimales}f})²) · [1 - {rho:.{decimales}f}^{k-s} - ({k-s})·{rho:.{decimales}f}^{k-s}·(1-{rho:.{decimales}f})]"
+            ),
             "resultado": f"Lq = {lq:.{decimales}f}",
         },
         {
