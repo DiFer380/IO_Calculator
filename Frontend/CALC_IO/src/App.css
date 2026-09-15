@@ -166,6 +166,39 @@ select:focus-visible,
   white-space: nowrap;
 }
 
+.btn-docu {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-docu:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 101, 240, 0.08);
+}
+
+.btn-docu:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .btn-tema {
   flex-shrink: 0;
   display: grid;
@@ -368,6 +401,32 @@ select:focus-visible,
   scrollbar-width: thin;
 }
 
+.modelo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.modelo-info__titulo {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+}
+
+.modelo-info__texto {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 .selector-modelo::-webkit-scrollbar {
   height: 8px;
 }
@@ -405,6 +464,7 @@ select:focus-visible,
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
   min-width: 0;
+  align-items: end;
 }
 
 .fila-config {
@@ -764,14 +824,14 @@ select:focus {
 .paso-formula,
 .paso-sustitucion {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 20px;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
 .paso-resultado {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 20px;
   font-weight: 600;
   overflow-wrap: anywhere;
   color: var(--accent-hover);

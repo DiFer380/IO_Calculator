@@ -32,7 +32,9 @@ def calcular(datos, rho: float) -> dict:  # N = tamaño de población
         {
             "titulo": "Probabilidad de sistema vacío (P0)",
             "formula": "P0 = 1 / Σ_{n=0}^{N} [ N!/(N-n)! · (λ/μ)ⁿ ]",
-            "sustitucion": f"P0 = 1 / suma para N={n_poblacion}",
+            "sustitucion": (
+                f"P0 = 1 / [ Σ_{{n=0}}^{{{n_poblacion}}} ( {n_poblacion}! / ({n_poblacion}-n)! ) · ({lamda}/{mu})^n ]"
+            ),
             "resultado": f"P0 = {p0:.{decimales}f}",
         },
         {

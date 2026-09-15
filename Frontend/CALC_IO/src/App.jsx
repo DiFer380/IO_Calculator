@@ -126,9 +126,26 @@ function App() {
     })
   }
 
+  useEffect(() => {
+    if (window.location.pathname !== '/') {
+      window.location.replace('/' + window.location.hash)
+    }
+  }, [])
+
   const metodoActivo = metodos[activeMethodIndex]
   const resultadoActivo = resultados[activeMethodIndex] ?? null
   const {PanelExtra} = metodoActivo
+
+  const manualMap = {
+    colas: 'manuales/Manual_Teoría_colas.pdf',
+  }
+
+  const manualUrl = manualMap[metodoActivo.key] ?? null
+
+  function abrirManual() {
+    if (!manualUrl) return
+    window.open(manualUrl, '_blank', 'noopener,noreferrer')
+  }
 
   const botonTema = (
     <button
@@ -169,6 +186,15 @@ function App() {
           <span className="brand-nombre">Calculag</span>
         </a>
         <span className="navbar-ruta">{metodoActivo.nombre}</span>
+        <button
+          type="button"
+          className='btn-docu'
+          onClick={abrirManual}
+          disabled={!manualUrl}
+          title={manualUrl ? `Abrir manual de ${metodoActivo.nombre}` : 'No hay manual disponible para este módulo'}
+        >
+          Manual {metodoActivo.nombre}
+        </button>
         {botonTema}
       </nav>
 
