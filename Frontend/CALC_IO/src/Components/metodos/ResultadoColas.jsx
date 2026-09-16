@@ -20,6 +20,8 @@ const etiquetas = {
 }
 
 // Los costos son opcionales: vienen en null cuando el problema no los incluye.
+// Las claves de "costo unitario/servicio/ociosos/espera" pertenecen al modo
+// "sistema"; las de "espera_cola/capacidad/perdida/otros" al modo "detallado".
 const etiquetasCostos = {
   costo_unitario_total: ['Ct', 'costo unitario total'],
   servidores_ocupados: ['Ls - Lq', 'servidores ocupados'],
@@ -27,6 +29,11 @@ const etiquetasCostos = {
   costo_total_servicio: ['CTS', 'costo total de servicio'],
   costo_total_ociosos: ['CTS̄', 'costo total de ociosos'],
   costo_total_espera: ['CTQ', 'costo total de espera'],
+  costo_espera_cola: ['C_w · Lq', 'costo de espera en cola'],
+  costo_capacidad: ['C_{cap}', 'costo de capacidad (servidores)'],
+  lambda_perdida: ['λ_p', 'tasa de clientes perdidos'],
+  costo_total_perdida: ['C_p · λ_p', 'costo por clientes perdidos'],
+  costo_otros: ['C_o', 'otros costos del sistema'],
   costo_total: ['CTT', 'costo total'],
 }
 

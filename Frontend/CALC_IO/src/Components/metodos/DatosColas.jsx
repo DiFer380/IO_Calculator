@@ -72,6 +72,16 @@ function DatosColas({ onCalcular }) {
       }
       if (cs < 0 || cq < 0) return 'Cs y Cq no pueden ser negativos.'
     }
+    if (tipoCostos === 'detallado' && costoPerdida) {
+      const cp = parseNumero(costoPerdida)
+      if (Number.isNaN(cp)) return 'Cp debe ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
+      if (cp < 0) return 'Cp no puede ser negativo.'
+    }
+    if (tipoCostos === 'detallado' && costoOtros) {
+      const co = parseNumero(costoOtros)
+      if (Number.isNaN(co)) return 'Co debe ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
+      if (co < 0) return 'Co no puede ser negativo.'
+    }
     return null
   }
 
@@ -91,8 +101,11 @@ function DatosColas({ onCalcular }) {
         tamano_poblacion: tamanoPoblacion ? Number(tamanoPoblacion) : undefined,
         orden_erlang: ordenErlang ? Math.trunc(Number(ordenErlang)) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
+        tipo_costos: tipoCostos,
         costo_servidor: costoServidor ? parseNumero(costoServidor) : undefined,
         costo_espera: costoEspera ? parseNumero(costoEspera) : undefined,
+        costo_perdida: tipoCostos === 'detallado' && costoPerdida ? parseNumero(costoPerdida) : undefined,
+        costo_otros: tipoCostos === 'detallado' && costoOtros ? parseNumero(costoOtros) : undefined,
       }
       onCalcular(await llamarApi(`${API_URL}/api/colas`, payload))
     } catch (err) {

@@ -50,6 +50,20 @@ def resolver_colas(datos: ColasRequest):
             detail="Para calcular costos se requieren ambos: el costo del servidor (Cs) y el costo de espera (Cq). Usa 0 en el que no aplique.",
         )
 
+    #Costo detallado con pérdidas: Cp (costo por cliente perdido) solo tiene sentido
+    #en modelos con capacidad finita, donde existe una probabilidad de rechazo (PK).
+    if datos.costo_perdida is not None:
+        if datos.tipo_costos != "detallado":
+            raise HTTPException(
+                status_code=400,
+                detail="El costo por cliente perdido (Cp) solo aplica con tipo_costos='detallado'.",
+            )
+        if modelo not in ("mm1k", "mmsk"):
+            raise HTTPException(
+                status_code=400,
+                detail="El costo por cliente perdido (Cp) solo aplica a modelos con capacidad finita (mm1k, mmsk).",
+            )
+
 
     #Cálculo de rho
     s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff") else 1

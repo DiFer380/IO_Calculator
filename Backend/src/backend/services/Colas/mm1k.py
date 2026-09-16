@@ -111,7 +111,8 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     costos, pasos_costos = calcular_costos(
-        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lamda_efectiva, servidores=1, simbolo_lambda="λ̄"
+        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lamda_efectiva, servidores=1, simbolo_lambda="λ̄",
+        lamda=lamda, probabilidad_perdida=pn[0],
     )
     pasos += pasos_costos
 
@@ -134,7 +135,7 @@ def calcular(datos, rho: float) -> dict:
             "W": round(w, decimales),
             "Wq": round(wq, decimales),
             "lambda_efectiva": round(lamda_efectiva, decimales),
-            "probabilidad_sistema_lleno": None,
+            "probabilidad_sistema_lleno": round(pn[0], decimales),
             "probabilidad_espera": None,
             "utilizacion_porcentual": round(rho * 100, decimales),
         },
