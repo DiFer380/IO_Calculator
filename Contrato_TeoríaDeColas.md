@@ -253,6 +253,58 @@ Las fórmulas de apoyo `Lq = k - ((λ+μ)/λ)·(1 - P0)` y `Ls = Lq + (1 - P0)` 
 
 ---
 
+### 2.12 Costo detallado con pérdidas (`tipo_costos = "detallado"`)
+
+Modo alterno al de la sección 2.11 (`tipo_costos = "sistema"`, el valor por defecto). En vez de repartir el costo entre "servidores ocupados/ociosos", separa el costo por **de dónde nace** cada uno: espera en cola, capacidad instalada, clientes perdidos y otros costos de operación — siguiendo el material "Costos en teoría de colas" (MSc. Inga. Nora García).
+
+**Entradas:**
+
+| Campo | Símbolo | Unidad | Requerido |
+|---|---|---|---|
+| `costo_servidor` | Cs | Q/(servidor·hora) | junto con `costo_espera` |
+| `costo_espera` | Cw | Q/(cliente·hora) | junto con `costo_servidor` |
+| `costo_perdida` | Cp | Q/cliente perdido | opcional; **solo** válido si `modelo` es `mm1k` o `mmsk` (los únicos con PK) |
+| `costo_otros` | Co | Q/hora | opcional, default 0 |
+
+**Validación:** igual que 2.11, `costo_servidor` y `costo_espera` van en pareja (0 si no aplica). Si viene `costo_perdida` pero `tipo_costos` no es `"detallado"`, o el modelo no tiene capacidad finita (no es `mm1k`/`mmsk`), error 400.
+
+**Orden de cálculo** (usa `Lq` y `S` ya calculados por el modelo; para `mm1k`/`mmsk` también usa λ y `PK` = `probabilidad_sistema_lleno`):
+
+1. `Cq = Cw · Lq` — costo de espera en cola
+2. `Ccap = Cs · S` — costo de capacidad
+3. `λperdida = λ · PK` (0 si el modelo no tiene capacidad finita o no se envió `Cp`)
+4. `Cpérdida = Cp · λperdida`
+5. `CT = Cq + Ccap + Cpérdida + Co`
+
+**Implementación:** `services/Colas/comun.py::calcular_costos_detallado()`. `calcular_costos()` (2.11) hace de dispatcher: revisa `datos.tipo_costos` y delega en esta función cuando vale `"detallado"`, así ningún modelo necesita duplicar lógica de costos — solo `mm1k.py` y `mmsk.py` le pasan además `lamda` y `probabilidad_perdida` (PK), porque son los únicos modelos donde `Cp` tiene sentido.
+
+**Response — bloque `costos` en modo detallado:**
+
+```json
+"costos": {
+  "costo_servidor": 45,
+  "costo_espera": 20,
+  "costo_perdida": 25,
+  "costo_otros": 0,
+  "costo_espera_cola": 83.4,
+  "costo_capacidad": 45,
+  "lambda_perdida": 1.6,
+  "costo_total_perdida": 40,
+  "costo_total": 168.4
+}
+```
+
+| Campo | Descripción |
+|---|---|
+| `costo_servidor`, `costo_espera`, `costo_perdida`, `costo_otros` | eco de Cs, Cw, Cp, Co tal como se enviaron (Co con su default de 0) |
+| `costo_espera_cola` | Cq = Cw·Lq |
+| `costo_capacidad` | Ccap = Cs·S |
+| `lambda_perdida` | λperdida = λ·PK (0 si no aplica) |
+| `costo_total_perdida` | Cpérdida = Cp·λperdida |
+| `costo_total` | CT = Cq + Ccap + Cpérdida + Co |
+
+---
+
 ## 3. Validaciones comunes a implementar antes de calcular
 
 - λ > 0, μ > 0 siempre.
@@ -301,8 +353,11 @@ Un solo formato de entrada y un solo formato de salida para **todos** los modelo
 | `orden_erlang` | int ≥ 1 | mek1 | k |
 | `varianza_servicio` | float ≥ 0 | mg1 | σ² |
 | `num_probabilidades` | int ≥ 1 (opcional, default 10) | todos excepto mg1/md1/mds | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
+| `tipo_costos` | string (enum), default `"sistema"` | ninguno — solo aplica si se piden costos | `"sistema"` (2.11, desglose por servidores ocupados/ociosos) o `"detallado"` (2.12, desglose por espera/capacidad/pérdidas/otros) |
 | `costo_servidor` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cs, costo del servidor por unidad de tiempo. Va en pareja con `costo_espera` |
-| `costo_espera` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cq, costo de espera/paro por unidad de tiempo. Va en pareja con `costo_servidor` |
+| `costo_espera` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cq/Cw, costo de espera/paro por unidad de tiempo. Va en pareja con `costo_servidor` |
+| `costo_perdida` | float ≥ 0 (opcional) | solo con `tipo_costos="detallado"` y modelo `mm1k`/`mmsk` | Cp, costo por cliente perdido (ver 2.12) |
+| `costo_otros` | float ≥ 0 (opcional, default 0) | solo tiene efecto con `tipo_costos="detallado"` | Co, otros costos del sistema por unidad de tiempo (ver 2.12) |
 
 Campos no requeridos por el modelo elegido pueden omitirse o mandarse en `null` — el backend los ignora, pero si vienen con un valor y el modelo no los usa, tampoco debería fallar por eso (simplemente los descarta).
 

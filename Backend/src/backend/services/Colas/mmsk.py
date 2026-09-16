@@ -88,7 +88,8 @@ def calcular(datos, rho: float) -> dict:
     ]
 
     costos, pasos_costos = calcular_costos(
-        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lambda_efectiva, servidores=s, simbolo_lambda="λ̄"
+        datos, l=l, lq=lq, wq=wq, lambda_efectiva=lambda_efectiva, servidores=s, simbolo_lambda="λ̄",
+        lamda=lamda, probabilidad_perdida=pn_raw[k],
     )
     pasos += pasos_costos
 
