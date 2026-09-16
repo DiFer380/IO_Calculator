@@ -15,6 +15,20 @@ const modelos = [
   { key: 'mek1', nombre: 'M/Ek/1', ayuda: 'Un servidor; servicio Erlang; necesitas el orden Ek.' },
 ]
 
+const TIPOS_COSTO = [
+  {
+    valor: 'sistema',
+    etiqueta: 'Costo por permanencia en el sistema',
+    ayuda: 'El costo de espera (Cq) se aplica a todos los clientes en el sistema (Ls), estén en cola o siendo atendidos. Útil cuando "esperar" y "ser atendido" cuestan lo mismo (ej. máquinas paradas).',
+  },
+  {
+    valor: 'detallado',
+    etiqueta: 'Costo detallado con pérdidas',
+    ayuda: 'Separa el costo de espera en cola (Cw·Lq) del costo de capacidad (Ccap·S), y añade un costo por cliente rechazado (Cp·λp). Requiere un modelo con capacidad finita, donde existan clientes perdidos.',
+  },
+]
+
+
 function DatosColas({ onCalcular }) {
   const [modelo, setModelo] = useState('mm1')
   const [lambda, setLambda] = useState('')
@@ -25,10 +39,15 @@ function DatosColas({ onCalcular }) {
   const [tamanoPoblacion, setTamanoPoblacion] = useState('')
   const [ordenErlang, setOrdenErlang] = useState('')
   const [sigma, setSigma] = useState('')
+  const [tipoCostos, setTipoCostos] = useState("sistema")
   const [costoServidor, setCostoServidor] = useState('')
   const [costoEspera, setCostoEspera] = useState('')
+  const [costoPerdida, setCostoPerdida] = useState('')
+  const [costoOtros, setCostoOtros] = useState('')
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
+
+  const esCapacidadFinita = ["mm1k", "mmsk"].includes(modelo);
 
   function validar() {
     if (!lambda || !mu) return 'Ingresa la tasa de llegada (λ) y la tasa de servicio (μ).'
@@ -181,9 +200,36 @@ function DatosColas({ onCalcular }) {
 
       <div className="bloque-costos">
         <span className="bloque-titulo">Costos — opcional</span>
+
+        <label className="campo">
+          <span>Tipo de costos a calcular</span>
+          <select
+            value={tipoCostos}
+            onChange={(e) => setTipoCostos(e.target.value)}
+          >
+            {TIPOS_COSTO.map((t) => (
+              <option
+                key={t.valor}
+                value={t.valor}
+                disabled={t.valor === 'detallado' && !esCapacidadFinita}
+              >
+                {t.etiqueta}
+                {t.valor === 'detallado' && !esCapacidadFinita ? ' (requiere capacidad finita)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <br />
+        <div className="costos-info" aria-live="polite">
+          <p className="modelo-info__texto">
+            {TIPOS_COSTO.find((t) => t.valor === tipoCostos)?.ayuda}
+          </p>
+        </div>
+
         <div className="grid-campos">
           <label className="campo">
-            <span><Mate texto="Cs" /> — costo del servidor</span>
+            <span><Mate texto={tipoCostos === 'detallado' ? 'C_{cap}' : 'Cs'} /> — costo del servidor</span>
             <input
               type="text"
               inputMode="decimal"
@@ -192,8 +238,12 @@ function DatosColas({ onCalcular }) {
               placeholder="por unidad de tiempo"
             />
           </label>
+
           <label className="campo">
-            <span><Mate texto="Cq" /> — costo de espera / paro</span>
+            <span>
+              <Mate texto={tipoCostos === 'detallado' ? 'C_w' : 'Cq'} /> — costo de
+              espera{tipoCostos === 'detallado' ? ' en cola' : ' / paro'}
+            </span>
             <input
               type="text"
               inputMode="decimal"
@@ -202,6 +252,33 @@ function DatosColas({ onCalcular }) {
               placeholder="por unidad de tiempo"
             />
           </label>
+
+          {tipoCostos === 'detallado' && (
+            <>
+              <label className="campo">
+                <span><Mate texto="C_p" /> — costo por pérdida de clientes</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={costoPerdida}
+                  onChange={(e) => setCostoPerdida(e.target.value)}
+                  placeholder="por cliente rechazado"
+                  disabled={!esCapacidadFinita}
+                />
+              </label>
+
+              <label className="campo">
+                <span><Mate texto="C_o" /> — otros costos (opcional)</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={costoOtros}
+                  onChange={(e) => setCostoOtros(e.target.value)}
+                  placeholder="por unidad de tiempo"
+                />
+              </label>
+            </>
+          )}
         </div>
       </div>
 
