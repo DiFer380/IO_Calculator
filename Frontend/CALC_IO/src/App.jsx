@@ -138,6 +138,7 @@ function App() {
 
   const manualMap = {
     colas: 'manuales/Manual_Teoría_colas.pdf',
+    inventarios: 'manuales/manual_inventarios.pdf',
   }
 
   const manualUrl = manualMap[metodoActivo.key] ?? null
@@ -210,7 +211,7 @@ function App() {
                 title={metodo.nombre}
                 onClick={() => metodo.disponible && seleccionarMetodo(index)}
               >
-                <span className="metodo-simbolo">{metodo.simbolo}</span>
+                <span className="metodo-simbolo"><metodo.simbolo /></span>
                 <span className="metodo-nombre">{metodo.nombre}</span>
                 {!metodo.disponible && (
                   <span className='metodo-badge'>Estamos trabajando en ello</span>

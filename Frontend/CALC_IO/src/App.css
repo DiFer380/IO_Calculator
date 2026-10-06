@@ -1747,3 +1747,13 @@ input[type='number'] {
 .mate .katex-display {
   margin: 0;
 }
+.tabla-inventarios { grid-column: 1 / -1; width: 100%; overflow-x: auto; margin: 12px 0; }
+.tabla-inventarios table { width: 100%; border-collapse: collapse; }
+.tabla-inventarios th, .tabla-inventarios td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.tabla-inventarios > .grid-campos { margin: 10px 0; }
+.resultado-inventarios__dato { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.resultado-inventarios__dato dt { font-weight: 600; }
+.resultado-inventarios__dato dd { margin: 0; font-variant-numeric: tabular-nums; }
+.resultado-inventarios ol { padding-left: 24px; }
+.resultado-inventarios li { margin: 10px 0; }
+.resultado-inventarios li small { color: var(--text-muted); }
