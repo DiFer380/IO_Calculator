@@ -1,5 +1,6 @@
 backend/__pycache__/
 backend/**/__pycache__/
+/Backend/tests/
 *.pyc
 *.env
 *.gitignore
