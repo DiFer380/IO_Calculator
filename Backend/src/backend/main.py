@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from backend.routers import colas, progLineal, inventarios
+from backend.routers import colas, progLineal, inventarios, transportes
 
 app = FastAPI(title="Calculag API")
 
@@ -37,3 +37,4 @@ def hola():
 app.include_router(colas.router)
 app.include_router(progLineal.router)
 app.include_router(inventarios.router)
+app.include_router(transportes.router)
