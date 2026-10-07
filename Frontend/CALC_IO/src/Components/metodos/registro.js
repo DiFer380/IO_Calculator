@@ -42,7 +42,7 @@ export const metodos = [
     simbolo: MdEmojiTransportation,
     Datos: DatosTransporte,
     Resultado: ResultadoTransporte,
-    disponible: false,
+    disponible: true,
   },
   {
     key: 'markov',

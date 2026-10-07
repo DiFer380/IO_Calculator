@@ -999,6 +999,41 @@ input[type='number']::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+.transporte-datos { display: grid; gap: 1rem; }
+.transporte-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+.transporte-config .campo { min-width: 0; }
+.transporte-balance { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; border-radius: .6rem; color: var(--text); background: color-mix(in srgb, #d28b22 15%, var(--surface)); }
+.transporte-balance.is-ok { background: color-mix(in srgb, #2a9d70 16%, var(--surface)); }
+.transporte-balance span { opacity: .8; }
+.transporte-acciones { display: flex; flex-wrap: wrap; gap: .6rem; }
+.transporte-acciones button, .transporte-nav button, .transporte-tabs button { cursor: pointer; }
+.transporte-datos .tabla-transporte input { width: 100%; min-width: 5rem; }
+.transporte-datos .tabla-transporte th:first-child input { min-width: 8rem; }
+.transporte-ayuda, .transporte-leyenda { font-size: .88rem; opacity: .75; margin: .25rem 0; }
+.resultado-transporte { display: grid; gap: 1rem; }
+.transporte-tabs { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+.transporte-tabs button { padding: .55rem .8rem; border: 0; border-radius: .45rem; color: var(--text); background: transparent; }
+.transporte-tabs button.activo { background: var(--accent); color: white; }
+.transporte-seccion { display: grid; gap: .85rem; min-width: 0; }
+.transporte-seccion h3 { margin: .25rem 0; }
+.transporte-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.transporte-paso { padding: .85rem; border-radius: .55rem; background: var(--surface); }
+.transporte-paso p { margin: .4rem 0; }
+.transporte-matriz { min-width: max-content; }
+.transporte-matriz td { min-width: 5.5rem; text-align: center; }
+.transporte-matriz td small { display: block; font-size: .75rem; opacity: .7; }
+.transporte-matriz .es-ficticio { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.transporte-matriz .ciclo-mas { outline: 2px solid #238b57; outline-offset: -3px; }
+.transporte-matriz .ciclo-menos { outline: 2px solid #cc5454; outline-offset: -3px; }
+.transporte-advertencias { padding: .75rem 1rem; border-left: 3px solid #d28b22; background: color-mix(in srgb, #d28b22 10%, var(--surface)); }
+.transporte-advertencias h3 { margin-top: 0; }
+.transporte-advertencias ul { margin-bottom: 0; }
+@media (max-width: 600px) {
+  .transporte-balance { flex-direction: column; gap: .25rem; }
+  .transporte-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .transporte-tabs button { white-space: nowrap; }
+}
 input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;
