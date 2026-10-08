@@ -9,15 +9,17 @@ import DatosTransporte from './DatosTransporte.jsx'
 import ResultadoTransporte from './ResultadoTransporte.jsx'
 import DatosMarkov from './DatosMarkov.jsx'
 import ResultadoMarkov from './ResultadoMarkov.jsx'
+import DatosCPM from './DatosCPM.jsx'
+import ResultadoCPM from './ResultadoCPM.jsx'
 
 export const metodos = [
   {
     key: 'cpm-pert',
     nombre: 'CPM - PERT',
     simbolo: '→',
-    Datos: DatosCPMPERT,
-    Resultado: ResultadoCPMPERT,
-    disponible: false,
+    Datos: DatosCPM,
+    Resultado: ResultadoCPM,
+    disponible: true,
   },
   {
     key: 'prog-lineal',

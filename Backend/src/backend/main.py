@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from backend.routers import colas, progLineal
+from backend.routers import colas, progLineal, cpm
 
 app = FastAPI(title="Calculag API")
 
@@ -24,3 +24,4 @@ def hola():
 
 app.include_router(colas.router)
 app.include_router(progLineal.router)
+app.include_router(cpm.router)

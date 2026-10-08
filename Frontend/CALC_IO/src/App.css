@@ -1747,3 +1747,21 @@ input[type='number'] {
 .mate .katex-display {
   margin: 0;
 }
+
+/* ---------------- CPM / PERT ---------------- */
+
+.red-wrap { margin: 10px 0 18px; overflow-x: auto; }
+.red-svg { display: block; max-width: none; background: var(--surface-alt); border-radius: var(--radius-md); }
+.red-arista { fill: none; stroke: var(--text-muted); stroke-width: 1.6; opacity: 0.75; }
+.red-arista--critica { stroke: var(--critica); stroke-width: 2.4; opacity: 1; }
+.red-flecha { fill: var(--text-muted); }
+.red-flecha--critica { fill: var(--critica); }
+.red-nodo { fill: var(--surface); stroke: var(--text-muted); stroke-width: 2; }
+.red-nodo--critico { fill: var(--critica-soft); stroke: var(--critica); stroke-width: 2.5; }
+.red-id { text-anchor: middle; font-weight: 700; fill: var(--text); font-family: var(--font-body); }
+.red-dur { text-anchor: middle; font-size: 11px; fill: var(--text-muted); font-family: var(--font-mono); }
+.red-tiempos { text-anchor: middle; font-size: 11px; fill: var(--text); font-family: var(--font-mono); }
+.red-leyenda { width: 18px; height: 3px; border-radius: 2px; background: var(--text-muted); flex-shrink: 0; }
+.red-leyenda--critica { background: var(--critica); }
+.red-cruz { stroke: var(--text-muted); stroke-width: 1.2; }
+.red-cruz-fondo { fill: var(--surface); }
