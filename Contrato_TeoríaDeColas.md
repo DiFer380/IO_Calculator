@@ -205,23 +205,39 @@ Puedes implementarlo como un caso particular de M/G/1 con `varianza_servicio = 0
 
 **Nota:** cuando k=1, Erlang de orden 1 es la exponencial, y esto debería reducirse a M/M/1 — otro buen caso de prueba cruzada. Esta derivación quedó confirmada de forma independiente por la tesis "Modelos de Teoría de Colas" (Gabriel Esteban Velázquez): se obtiene aplicando Pollaczek-Khintchine con `σ² = 1/(kμ²)` sobre M/G/1, y el resultado algebraico es exactamente el mismo `Lq = (1+k)/(2k) · λ²/(μ(μ-λ))` que trae el formulario del curso.
 
-⚠️ **M/Eₖ/s (varios servidores) — confirmado que NO tiene fórmula cerrada.** La misma tesis lo dice explícitamente: para el caso multiservidor se puede formular el problema como una cadena de Markov de parámetro continuo usando las fases del servicio Erlang, pero *"no ha sido posible derivar una solución general de estado estable"* — se resuelve de forma numérica caso por caso, o mediante tablas ya calculadas. Es decir, **solo M/Eₖ/1 (un servidor) es implementable como fórmula cerrada en el backend.** Si tu curso llega a pedir M/Eₖ/s con s>1, no hay fórmula que meter a una calculadora tipo "toolkit" — habría que resolverlo numéricamente (proceso de nacimiento-muerte) o quedaría fuera de alcance del proyecto.
+### 2.9b M/Eₖ/s (servicio Erlang, S servidores) — identificador `meks`
+
+**Entradas:** λ, μ, S (`servidores`), k (`orden_erlang`, entero ≥ 1)
+**Validación:** `ρ = λ/(S·μ) < 1`
+
+**Orden de cálculo (fórmula del curso, `mEks.pdf`):**
+1. `ρ = λ / (S·μ)`
+2. `Lq = (λ²/(k·μ²) + ρ²) / (2·(1-ρ))`  (Pollaczek-Khintchine con `σ² = 1/(kμ²)`)
+3. `Wq = Lq / λ`
+4. `W = Wq + 1/μ`
+5. `L = λ · W`
+
+**Caso de prueba (ejemplo 2 del PDF):** S=2, λ=12, μ=15, k=2 → `ρ=0.4`, `Lq=0.4`, `Wq=2 min`, `W=6 min`, `L=1.2`. Con S=1 el resultado coincide con `mek1`.
+
+⚠️ **Es la fórmula del curso, no una solución exacta.** M/Eₖ/s con S>1 **no tiene fórmula cerrada**: la tesis dice que no se ha derivado una solución general de estado estable y que se resuelve numéricamente o con tablas. La calculadora implementa la fórmula de las diapositivas (que aplica Pollaczek-Khintchine con varios servidores) para ser consistente con el curso, y lo advierte en el docstring de `meks.py` y en el texto de ayuda del frontend. No devuelve `P0`, `Pn` ni `Pw`.
 
 ---
 
-### 2.10 M/D/S (servicio determinístico, S servidores)
+### 2.10 M/D/S (servicio determinístico, S servidores) — identificador `mds`
 
-**Entradas:** λ, μ, S
+**Entradas:** λ, μ, S (`servidores`)
+**Validación:** `ρ = λ/μ < 1` (el router calcula ρ con un servidor, como la fórmula del curso)
 
-⚠️ **Confirmado: este modelo NO tiene fórmula cerrada — no es un error del apunte, es una limitación real del modelo.** La tesis lo explica directamente: para M/D/s con más de un servidor *"se dispone de un método complicado para obtener la distribución de probabilidad de estado estable del número de clientes en el sistema y su media"* (bajo la condición `ρ = λ/(sμ) < 1`), y que existen **tabulaciones** de esos resultados para distintos casos — pero no una fórmula algebraica directa como las que sí existen para M/M/s o M/D/1.
+**Orden de cálculo (fórmula del curso, `mds.pdf`):**
+1. `ρ = λ / μ`
+2. `Lq = λ² / (2μ(μ-λ))`  (Pollaczek-Khintchine con `σ² = 0`)
+3. `Wq = Lq / λ`
+4. `W = Wq + 1/μ`
+5. `L = λ · W`
 
-Esto confirma la sospecha del documento anterior: la fórmula que traía el primer PDF del curso (`Lq = λ²/(2μ(μ-λ))`, sin depender de S) **no es la fórmula real de M/D/S** — probablemente sea un extracto incompleto, una nota de clase truncada, o (menos probable) una aproximación de otro método que se explicó oralmente y no quedó completa en el PDF. No es una fórmula que debas confiar para calcular resultados correctos con s>1.
+**Caso de prueba (ejemplo del PDF):** S=5, λ=9, μ=12 → `ρ=0.75`, `Lq=1.125`, `Wq=0.125`, `W=0.2083`, `L=1.875`. (El PDF trae dos erratas: `Wq = 0.013/9` debería ser `1.125/9`, y `Ls = 1.872` con sus propios valores da 1.875.)
 
-**Recomendación concreta para el backend:** no expongas `mds` como un modelo "resoluble con fórmula" en el toolkit, salvo que:
-- la Inga. Nora García confirme una fórmula/aproximación específica que se vio en clase (p. ej. una aproximación tipo Sakasegawa aplicada sobre M/M/s), o
-- decidan limitar el alcance del proyecto a **s = 1** para este caso, que sí es M/D/1 y ya está resuelto en la sección 2.8.
-
-Si por ahora quieres dejar el modelo `mds` definido en el contrato pero deshabilitado, la opción más honesta es que el backend responda con error 501/400 y `{"detail": "M/D/S con más de un servidor no tiene fórmula cerrada; se requiere confirmación de la fórmula/aproximación con el curso."}` en vez de devolver un número que parezca correcto pero no lo sea.
+⚠️ **Es la fórmula del curso, no una solución exacta.** Esta fórmula **no depende de S** (da lo mismo que M/D/1) y M/D/s con S>1 **no tiene fórmula cerrada** (la tesis habla de un método complicado y de tabulaciones). Se implementó así para ser consistente con el curso; S solo interviene en los costos (servidores ociosos, `S - L + Lq`). Si la Inga. Nora García prefiere limitarlo a S=1 o usar una aproximación (p. ej. Sakasegawa), solo cambia `services/Colas/mds.py`. No devuelve `P0`, `Pn` ni `Pw`.
 
 ---
 
@@ -312,7 +328,7 @@ Modo alterno al de la sección 2.11 (`tipo_costos = "sistema"`, el valor por def
 - Para M/M/1/K y M/M/S/K: ρ puede ser ≥ 1, **no** rechazar por eso.
 - S, K, N, k deben ser enteros positivos donde aplique.
 - Para M/M/S/K (fuente infinita): validar S < K.
-- **`mds` con S>1 y M/Eₖ/s con S>1:** no tienen fórmula cerrada confirmada (ver 2.9 y 2.10) — el backend debería rechazarlos explícitamente en vez de calcular con una fórmula sin verificar, hasta que se confirme con el curso. Ojo: el identificador `mek1` está pensado solo para S=1; si algún día agregas soporte real a Erlang multiservidor, necesitaría su propio identificador (p. ej. `meks`) ya marcado como no-implementable, no reutilizar `mek1`.
+- **`mds` y `meks` con S>1:** no tienen fórmula cerrada exacta; el backend usa la fórmula de las diapositivas del curso (independiente de S en `mds`; Pollaczek-Khintchine con ρ=λ/(Sμ) en `meks`). Son aproximaciones, ver 2.9b y 2.10. `mek1` es solo para S=1; el multiservidor Erlang es `meks`.
 - Costos: `costo_servidor` y `costo_espera` son opcionales y deben ir **los dos o ninguno**; ambos ≥ 0.
 - Redondeo: define una sola precisión (p. ej. 4-6 decimales) y aplícala de forma consistente en todas las métricas para que no se vean resultados con distinta cantidad de decimales entre modelos.
 
@@ -344,15 +360,15 @@ Un solo formato de entrada y un solo formato de salida para **todos** los modelo
 
 | Campo | Tipo | Requerido para | Descripción |
 |---|---|---|---|
-| `modelo` | string (enum) | siempre | `"mm1"`, `"mms"`, `"mm1k"`, `"mmsk"`, `"mm1k_ff"`, `"mmsk_ff"`, `"mg1"`, `"md1"`, `"mek1"`, `"mds"` |
+| `modelo` | string (enum) | siempre | `"mm1"`, `"mms"`, `"mm1k"`, `"mmsk"`, `"mm1k_ff"`, `"mmsk_ff"`, `"mg1"`, `"md1"`, `"mek1"`, `"mds"`, `"meks"` |
 | `lambda` | float > 0 | siempre | λ |
 | `mu` | float > 0 | siempre | μ (por servidor) |
-| `servidores` | int ≥ 1 | mms, mmsk, mmsk_ff, mds* | S — *para `mds` con S>1 el backend debería responder error (ver 2.10, no hay fórmula cerrada confirmada); solo S=1 es seguro (equivale a M/D/1) |
+| `servidores` | int ≥ 1 | mms, mmsk, mmsk_ff, mds, meks | S — en `mds` solo afecta a los costos (la fórmula del curso no depende de S) |
 | `capacidad_sistema` | int ≥ 1 | mm1k, mmsk | K (capacidad del sistema, fuente infinita) |
 | `tamano_poblacion` | int ≥ 1 | mm1k_ff, mmsk_ff | N (tamaño de la población, fuente finita) |
-| `orden_erlang` | int ≥ 1 | mek1 | k |
+| `orden_erlang` | int ≥ 1 | mek1, meks | k |
 | `varianza_servicio` | float ≥ 0 | mg1 | σ² |
-| `num_probabilidades` | int ≥ 1 (opcional, default 10) | todos excepto mg1/md1/mds | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
+| `num_probabilidades` | int ≥ 1 (opcional; sin enviar: 10 en mm1/mms, rango completo n=0..K o N en los modelos finitos) | todos excepto mg1/md1/mek1/mds/meks | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
 | `tipo_costos` | string (enum), default `"sistema"` | ninguno — solo aplica si se piden costos | `"sistema"` (2.11, desglose por servidores ocupados/ociosos) o `"detallado"` (2.12, desglose por espera/capacidad/pérdidas/otros) |
 | `costo_servidor` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cs, costo del servidor por unidad de tiempo. Va en pareja con `costo_espera` |
 | `costo_espera` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cq/Cw, costo de espera/paro por unidad de tiempo. Va en pareja con `costo_servidor` |
@@ -429,7 +445,7 @@ Cuando sí se piden costos (`costo_servidor` y `costo_espera` en el request), `c
 | `metricas.probabilidad_sistema_lleno` | P_K; solo no-null en modelos de capacidad finita (mm1k, mmsk) |
 | `metricas.probabilidad_espera` | Pw (Erlang C); solo no-null en mms |
 | `metricas.utilizacion_porcentual` | ρ × 100, como comodidad para el frontend |
-| `distribucion_probabilidades` | lista de {n, valor}; vacía o solo con n=0 en mg1/md1/mds (no tienen Pₙ cerrada) |
+| `distribucion_probabilidades` | lista de {n, valor}; vacía en mg1/md1/mek1/mds/meks (no tienen Pₙ cerrada) |
 | `pasos` | desglose ordenado del cálculo para mostrar "paso a paso" en el frontend — descripción en español, fórmula en notación matemática, y el resultado numérico de ese paso |
 | `costos` | bloque **opcional**: `null` si el request no traía Cs y Cq; si los traía, los costos de la sección 2.11 (`costo_unitario_total`, `servidores_ocupados`, `servidores_ociosos`, `costo_total_servicio`, `costo_total_ociosos`, `costo_total_espera`, `costo_total`) |
 
@@ -462,10 +478,10 @@ Ejemplos de mensajes sugeridos:
 | `mg1` | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
 | `md1` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
 | `mek1` (s=1) | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
-| M/Eₖ/s (s>1) — sin identificador propio | — | — | — | — | — | — | ❌ **no existe fórmula cerrada** (confirmado por tesis) — requiere solución numérica; no debería exponerse como `mek1` con S>1 |
-| `mds` (s>1) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ (solo P0) | ❌ **no existe fórmula cerrada** (confirmado por tesis) — solo tabulaciones; la fórmula del primer PDF no es confiable, ver 2.10 |
+| `meks` | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ fórmula del curso (aprox.; sin fórmula cerrada exacta para S>1), ver 2.9b |
+| `mds` | ✅ (solo costos) | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ fórmula del curso (independiente de S; sin fórmula cerrada exacta para S>1), ver 2.10 |
 
-**Costos:** `costo_servidor` (Cs) y `costo_espera` (Cq) son opcionales y aplican a **todos** los modelos con fórmula cerrada de la tabla (los 9 con ✅). No aplican a `mds` porque ese modelo no se resuelve. Ver sección 2.11.
+**Costos:** `costo_servidor` (Cs) y `costo_espera` (Cq) son opcionales y aplican a **todos** los modelos de la tabla, incluidos `mds` y `meks`. Ver sección 2.11.
 
 ---
 
@@ -476,7 +492,7 @@ Ejemplos de mensajes sugeridos:
 
 **Conclusión:** todos los modelos con fórmula cerrada en este documento (M/M/1, M/M/S, M/M/1/K, M/M/S/K, sus versiones de fuente finita, M/G/1, M/D/1 y M/Eₖ/1) están **verificados por dos fuentes independientes** además de coincidir con la teoría estándar de colas (Hillier & Lieberman es la referencia clásica de la que se derivan estas fórmulas, incluyendo la explicación textual que trae la tesis). Puedes implementarlos con confianza.
 
-Los dos casos que **no** tienen fórmula cerrada — M/D/S con más de un servidor y M/Eₖ/s con más de un servidor — no es que falten en tus apuntes: es una limitación matemática real del modelo, documentada explícitamente en la tesis. Ambos se resuelven en la práctica con métodos numéricos o tablas publicadas, no con una fórmula que puedas meter directo a un backend. Vale la pena que se lo confirmes a la Inga. Nora García de todas formas, por si en el curso solo se espera que sepan identificar esta limitación (en vez de calcular un resultado numérico), o si hay una aproximación específica que ella quiere que usen.
+Los dos casos multiservidor — M/D/s y M/Eₖ/s con más de un servidor — **no tienen fórmula cerrada exacta** (limitación matemática real, documentada en la tesis). La calculadora implementa las fórmulas de las diapositivas del curso (`mds.pdf`, `mEks.pdf`), que son aproximaciones tipo Pollaczek-Khintchine; coinciden con los ejemplos del curso, pero no deben tomarse como solución exacta. Conviene confirmar con la Inga. Nora García que esa es la fórmula que espera en el curso.
 
 ---
 

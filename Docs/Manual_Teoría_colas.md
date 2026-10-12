@@ -37,6 +37,8 @@ La calculadora actual soporta estos modelos de colas:
 - M/G/1
 - M/D/1
 - M/Ek/1
+- M/D/s
+- M/Ek/s
 
 Los nombres que aparecen en la interfaz son los que se usan en el frontend:
 
@@ -49,8 +51,10 @@ Los nombres que aparecen en la interfaz son los que se usan en el frontend:
 - `M/G/1`
 - `M/D/1`
 - `M/Ek/1`
+- `M/D/s`
+- `M/Ek/s`
 
-> En la API del backend, los modelos se identifican con claves como `mm1`, `mms`, `mm1k`, `mmsk`, `mm1k_ff`, `mmsk_ff`, `mg1`, `md1` y `mek1`.
+> En la API del backend, los modelos se identifican con claves como `mm1`, `mms`, `mm1k`, `mmsk`, `mm1k_ff`, `mmsk_ff`, `mg1`, `md1`, `mek1`, `mds` y `meks`.
 
 <div class="page" />
 
@@ -85,11 +89,11 @@ La pantalla genera:
 | -------- | -------------- |
 |`λ` (lambda): tasa de llegada de clientes al sistema. | - Se interpreta como clientes por unidad de tiempo.<br>  - Debe ser mayor que 0. |
 |`μ` (mu): tasa de servicio del sistema. | - Se interpreta como clientes atendidos por unidad de tiempo.<br>  - Debe ser mayor que 0. |
-|`S`: número de servidores. | - Se usa en modelos `M/M/S`, `M/M/S/K` y `M/M/S/K_FF`.<br> - La calculadora exige que exista un valor válido para estos casos. |
+|`S`: número de servidores. | - Se usa en modelos `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/D/s` y `M/Ek/s`.<br> - La calculadora exige que exista un valor válido para estos casos. |
 |`K`: capacidad del sistema. |- Se usa en `M/M/1/K` y `M/M/S/K`.<br> - Representa el número máximo de clientes permitidos en el sistema.<br> - En la interfaz aparece como capacidad del sistema. |
 |`N`: tamaño de la población / fuente finita. | - Se usa en `M/M/1/K_FF` y `M/M/S/K_FF`.<br> - Representa cuántos clientes potenciales existen en la fuente finita.<br> - En la interfaz aparece como `N (k)`. |
 |`σ`: desviación estándar del tiempo de servicio. | - Requerido únicamente para `M/G/1`.<br> - Permite modelar tiempos de servicio con variabilidad general. |
-|`E_k`: orden Erlang. | - Requerido únicamente para `M/Ek/1`.<br> - Debe ser un entero mayor o igual a 1. |
+|`E_k`: orden Erlang. | - Requerido para `M/Ek/1` y `M/Ek/s`.<br> - Debe ser un entero mayor o igual a 1. |
 |`Cs`: costo del servidor. | - Costo asociado al servicio o mantenimiento del servidor. |
 |`Cq`: costo de espera / paro. | - Costo asociado al tiempo que los clientes pasan esperando. |
 |`decimales`: número de decimales para redondear los resultados. | |
@@ -146,7 +150,7 @@ La validación del backend también refleja esta diferencia:
 - `M/M/S/K` exige `S < K`.
 - `M/M/S/K_FF` exige `S ≤ N`.
 
-### 4.4 M/G/1, M/D/1 y M/Ek/1
+### 4.4 M/G/1, M/D/1, M/Ek/1, M/D/s y M/Ek/s
 
 - `M/G/1`: servicio general con varianza.
   - Requiere `σ`.
@@ -159,6 +163,16 @@ La validación del backend también refleja esta diferencia:
 - `M/Ek/1`: servicio Erlang de orden `k`.
   - Requiere `E_k`.
   - Se usa cuando el tiempo de servicio tiene forma Erlang.
+
+- `M/D/s`: servicio determinístico con varios servidores.
+  - Requiere `S`.
+  - La fórmula del curso (Pollaczek-Khintchine con `σ² = 0`) no depende de `S`, por lo que da el mismo resultado que `M/D/1`; `S` solo influye en los costos.
+
+- `M/Ek/s`: servicio Erlang de orden `k` con varios servidores.
+  - Requiere `S` y `E_k`.
+  - Usa la fórmula del curso con `ρ = λ/(Sμ)`.
+
+> `M/D/s` y `M/Ek/s` con más de un servidor no tienen fórmula cerrada exacta; la calculadora aplica las fórmulas vistas en clase, que son aproximaciones. No devuelven `P0` ni distribución de probabilidades.
 
 <div class="page" />
 
@@ -262,6 +276,27 @@ Usa este modelo cuando:
 - la distribución del tiempo de servicio es Erlang,
 - conoces el orden `k`.
 
+### Modelo M/D/s
+
+Campos: `λ`, `μ`, `S`.
+
+Usa este modelo cuando:
+
+- hay varios servidores,
+- el tiempo de servicio es fijo y determinístico,
+- `λ < μ` (la fórmula del curso no usa `S`).
+
+### Modelo M/Ek/s
+
+Campos: `λ`, `μ`, `S`, `E_k`.
+
+Usa este modelo cuando:
+
+- hay varios servidores,
+- la distribución del tiempo de servicio es Erlang,
+- conoces el orden `k`,
+- `λ < S·μ`.
+
 <div class="page" />
 
 <center>
@@ -342,16 +377,16 @@ Es decir:
 La API valida varios casos para evitar errores lógicos:
 
 - `λ > 0` y `μ > 0`.
-- Para `M/M/S`, `M/M/S/K` y `M/M/S/K_FF`, se exige `S`.
+- Para `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/D/s` y `M/Ek/s`, se exige `S`.
 - Para `M/M/1/K` y `M/M/S/K`, se exige `K`.
 - Para `M/M/1/K_FF` y `M/M/S/K_FF`, se exige `N`.
-- Para `M/Ek/1`, `E_k` debe ser entero mayor o igual a 1.
+- Para `M/Ek/1` y `M/Ek/s`, `E_k` debe ser entero mayor o igual a 1.
 - Para `M/G/1`, `σ` debe ser mayor o igual a 0.
 - Si se piden costos, deben ingresarse ambos `Cs` y `Cq`.
 
 Además, la calculadora verifica estabilidad en los modelos con fuente infinita:
 
-- `ρ < 1` para modelos tipo `M/M/1`, `M/M/S`, `M/G/1`, `M/D/1`, `M/Ek/1`.
+- `ρ < 1` para modelos tipo `M/M/1`, `M/M/S`, `M/G/1`, `M/D/1`, `M/Ek/1`, `M/D/s` (con `ρ = λ/μ`) y `M/Ek/s` (con `ρ = λ/(Sμ)`).
 
 En los modelos con capacidad finita o fuente finita, la lógica cambia y no se aplica la misma validación de estabilidad clásica.
 
@@ -420,7 +455,8 @@ Si el problema dice que la población total disponible es finita, usa:
 
 - `M/G/1` para servicio general con `σ`,
 - `M/D/1` para servicio fijo,
-- `M/Ek/1` para servicio Erlang.
+- `M/Ek/1` para servicio Erlang,
+- `M/D/s` y `M/Ek/s` si hay varios servidores (con las salvedades de la sección 4.4).
 
 <div class="page" />
 
@@ -438,6 +474,8 @@ Si el problema dice que la población total disponible es finita, usa:
 - `M/G/1` = servicio general con `σ`.
 - `M/D/1` = servicio determinístico.
 - `M/Ek/1` = servicio Erlang con orden `E_k`.
+- `M/D/s` = servicio determinístico, varios servidores (fórmula del curso).
+- `M/Ek/s` = servicio Erlang, varios servidores (fórmula del curso).
 
 <div class="page" />
 
