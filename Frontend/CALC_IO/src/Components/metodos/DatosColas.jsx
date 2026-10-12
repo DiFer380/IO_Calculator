@@ -13,6 +13,7 @@ const modelos = [
   { key: 'mg1', nombre: 'M/G/1', ayuda: 'Un servidor; tiempo de servicio general; necesitas la desviación estándar σ.' },
   { key: 'md1', nombre: 'M/D/1', ayuda: 'Un servidor; servicio determinístico, con tiempo de servicio fijo.' },
   { key: 'mek1', nombre: 'M/Ek/1', ayuda: 'Un servidor; servicio Erlang; necesitas el orden Ek.' },
+  { key: 'mds', nombre: 'M/D/s', ayuda: 'Varios servidores; servicio determinístico. (equivale a M/D/1 con λ < μ)' },
 ]
 
 const TIPOS_COSTO = [
@@ -54,7 +55,7 @@ function DatosColas({ onCalcular }) {
     if (Number.isNaN(parseNumero(lambda)) || Number.isNaN(parseNumero(mu))) {
       return 'λ y μ deben ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
-    if (modelo === 'mms' && !servidores) return 'Ingresa el número de servidores.'
+    if ((modelo === 'mms' || modelo === 'mds') && !servidores) return 'Ingresa el número de servidores.'
     if (modelo === 'mm1k' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
     if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
     if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
@@ -115,7 +116,7 @@ function DatosColas({ onCalcular }) {
     }
   }
 
-  function seleccionarModelo(key){
+  function seleccionarModelo(key) {
     setModelo(key)
     onCalcular(null)
   }
@@ -164,7 +165,7 @@ function DatosColas({ onCalcular }) {
           />
         </label>
 
-        {(modelo === 'mms' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
+        {(modelo === 'mms' || modelo === 'mds' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
           <label className="campo">
             <span><Mate texto="S" /> — número de servidores</span>
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
@@ -184,7 +185,7 @@ function DatosColas({ onCalcular }) {
             <input type="number" value={tamanoPoblacion} onChange={(e) => setTamanoPoblacion(e.target.value)} />
           </label>
         )}
-        
+
         {modelo === 'mg1' && (
           <label className="campo">
             <span><Mate texto="σ" /> — desv. estándar del servicio</span>
@@ -205,7 +206,7 @@ function DatosColas({ onCalcular }) {
               type="number"
               placeholder='Eₖ entero ≥ 1'
               value={ordenErlang}
-              onChange={(e) => setOrdenErlang(e.target.value)} 
+              onChange={(e) => setOrdenErlang(e.target.value)}
             />
           </label>
         )}
@@ -297,15 +298,15 @@ function DatosColas({ onCalcular }) {
 
       <MensajeError mensaje={error} />
       <div className='deci-container'>
-        <BotonCalcular cargando={cargando} onClick={calcular}  />
+        <BotonCalcular cargando={cargando} onClick={calcular} />
         <label className="campo">
-            <span>No. de Decimales</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={deci}
-              onChange={(e) => setDeci(e.target.value)}
-            />
+          <span>No. de Decimales</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={deci}
+            onChange={(e) => setDeci(e.target.value)}
+          />
         </label>
       </div>
     </div>

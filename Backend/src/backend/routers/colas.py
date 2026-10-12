@@ -31,7 +31,7 @@ def resolver_colas(datos: ColasRequest):
     if lamda <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ y μ deben ser mayores que cero.")
 
-    if modelo in ("mms", "mmsk", "mmsk_ff") and (servidores is None or servidores < 1):
+    if modelo in ("mms", "mmsk", "mmsk_ff", "mds") and (servidores is None or servidores < 1):
         raise HTTPException(status_code=400, detail="Este modelo requiere el número de servidores (S).")
 
     if modelo in ("mm1k", "mmsk") and capacidad_sistema is None:
