@@ -50,7 +50,7 @@ export const metodos = [
     simbolo: PiMatrixLogoBold,
     Datos: DatosMarkov,
     Resultado: ResultadoMarkov,
-    disponible: false,
+    disponible: true,
   },
   {
     key: 'colas',

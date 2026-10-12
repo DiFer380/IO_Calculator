@@ -488,6 +488,24 @@ select:focus-visible,
   width: 140px;
 }
 
+.markov-vector-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.markov-vector-checkbox input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .campo input,
 .campo select {
   width: 100%;
@@ -1737,6 +1755,14 @@ input[type='number'] {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px 0;
+}
+
+.paso-matriz-linea {
+  margin-bottom: 18px;
+}
+
+.paso-matriz-linea:last-child {
+  margin-bottom: 0;
 }
 
 .paso-formula .katex,
