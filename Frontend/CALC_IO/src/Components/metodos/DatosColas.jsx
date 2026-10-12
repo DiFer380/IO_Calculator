@@ -13,6 +13,8 @@ const modelos = [
   { key: 'mg1', nombre: 'M/G/1', ayuda: 'Un servidor; tiempo de servicio general; necesitas la desviación estándar σ.' },
   { key: 'md1', nombre: 'M/D/1', ayuda: 'Un servidor; servicio determinístico, con tiempo de servicio fijo.' },
   { key: 'mek1', nombre: 'M/Ek/1', ayuda: 'Un servidor; servicio Erlang; necesitas el orden Ek.' },
+  { key: 'mds', nombre: 'M/D/s', ayuda: 'Varios servidores; servicio determinístico. (equivale a M/D/1 con λ < μ)' },
+  { key: 'meks', nombre: 'M/Ek/s', ayuda: 'Varios servidores; servicio Erlang; necesitas S y el orden Ek. Usa la fórmula del curso (Pollaczek-Khintchine con ρ = λ/(Sμ)).' },
 ]
 
 const TIPOS_COSTO = [
@@ -54,11 +56,44 @@ function DatosColas({ onCalcular }) {
     if (Number.isNaN(parseNumero(lambda)) || Number.isNaN(parseNumero(mu))) {
       return 'λ y μ deben ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
-    if (modelo === 'mms' && !servidores) return 'Ingresa el número de servidores.'
-    if (modelo === 'mm1k' && !capacidad) return 'Ingresa la capacidad del sistema (N).'
-    if (modelo === 'mg1' && !sigma) return 'Ingresa la desviación estándar del tiempo de servicio.'
+    if (['mms', 'mmsk', 'mmsk_ff', 'mds', 'meks'].includes(modelo) && !servidores) {
+      return 'Ingresa el número de servidores (S).'
+    }
+    if (['mms', 'mmsk', 'mmsk_ff', 'mds', 'meks'].includes(modelo) && Number(servidores) < 1) {
+      return 'El número de servidores (S) debe ser un entero ≥ 1.'
+    }
+    if (['mm1k', 'mmsk'].includes(modelo) && !capacidad) {
+      return 'Ingresa la capacidad del sistema (K).'
+    }
+    if (['mm1k', 'mmsk'].includes(modelo) && Number(capacidad) < 1) {
+      return 'La capacidad del sistema (K) debe ser un entero ≥ 1.'
+    }
+    if (modelo === 'mmsk' && servidores && capacidad && Number(servidores) >= Number(capacidad)) {
+      return 'El modelo M/M/S/K requiere que S < K.'
+    }
+    if (['mm1k_ff', 'mmsk_ff'].includes(modelo) && !tamanoPoblacion) {
+      return 'Ingresa el tamaño de la población (N).'
+    }
+    if (['mm1k_ff', 'mmsk_ff'].includes(modelo) && Number(tamanoPoblacion) < 1) {
+      return 'El tamaño de la población (N) debe ser un entero ≥ 1.'
+    }
+    if (modelo === 'mmsk_ff' && servidores && tamanoPoblacion && Number(servidores) > Number(tamanoPoblacion)) {
+      return 'El modelo M/M/S/K con fuente finita requiere que S ≤ N.'
+    }
+    if (['mek1', 'meks'].includes(modelo) && !ordenErlang) {
+      return 'Ingresa el orden Erlang (k).'
+    }
+    if (['mek1', 'meks'].includes(modelo) && Number(ordenErlang) < 1) {
+      return 'El orden Erlang (k) debe ser un entero ≥ 1.'
+    }
+    if (modelo === 'mg1' && !sigma) {
+      return 'Ingresa la desviación estándar del tiempo de servicio (σ).'
+    }
     if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
       return 'σ debe ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
+    }
+    if (modelo === 'mg1' && parseNumero(sigma) < 0) {
+      return 'σ no puede ser negativo.'
     }
     // Los costos son opcionales, pero se necesitan los dos para calcular el CTT
     if (Boolean(costoServidor) !== Boolean(costoEspera)) {
@@ -115,7 +150,7 @@ function DatosColas({ onCalcular }) {
     }
   }
 
-  function seleccionarModelo(key){
+  function seleccionarModelo(key) {
     setModelo(key)
     onCalcular(null)
   }
@@ -164,7 +199,7 @@ function DatosColas({ onCalcular }) {
           />
         </label>
 
-        {(modelo === 'mms' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
+        {(modelo === 'mms' || modelo === 'mds' || modelo === 'meks' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
           <label className="campo">
             <span><Mate texto="S" /> — número de servidores</span>
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
@@ -184,7 +219,7 @@ function DatosColas({ onCalcular }) {
             <input type="number" value={tamanoPoblacion} onChange={(e) => setTamanoPoblacion(e.target.value)} />
           </label>
         )}
-        
+
         {modelo === 'mg1' && (
           <label className="campo">
             <span><Mate texto="σ" /> — desv. estándar del servicio</span>
@@ -198,14 +233,14 @@ function DatosColas({ onCalcular }) {
           </label>
         )}
 
-        {modelo === 'mek1' && (
+        {(modelo === 'mek1' || modelo === 'meks') && (
           <label className="campo">
             <span><Mate texto="Eₖ" /> — orden Erlang</span>
             <input
               type="number"
               placeholder='Eₖ entero ≥ 1'
               value={ordenErlang}
-              onChange={(e) => setOrdenErlang(e.target.value)} 
+              onChange={(e) => setOrdenErlang(e.target.value)}
             />
           </label>
         )}
@@ -297,15 +332,15 @@ function DatosColas({ onCalcular }) {
 
       <MensajeError mensaje={error} />
       <div className='deci-container'>
-        <BotonCalcular cargando={cargando} onClick={calcular}  />
+        <BotonCalcular cargando={cargando} onClick={calcular} />
         <label className="campo">
-            <span>No. de Decimales</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={deci}
-              onChange={(e) => setDeci(e.target.value)}
-            />
+          <span>No. de Decimales</span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={deci}
+            onChange={(e) => setDeci(e.target.value)}
+          />
         </label>
       </div>
     </div>

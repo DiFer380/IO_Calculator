@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from backend.schemas.colas import ColasRequest
-from backend.services.Colas import mm1, mms, mm1k, mmsk, mm1k_ff, mmsk_ff, mg1, md1, mek1, mds
+from backend.services.Colas import mm1, mms, mm1k, mmsk, mm1k_ff, mmsk_ff, mg1, md1, mek1, mds, meks
 from backend.services.Colas.comun import calcular_rho, validar_estabilidad
 
 router = APIRouter(prefix="/api/colas", tags=["Teoría de Colas"])
@@ -16,6 +16,7 @@ MODELOS = {
     "md1": md1.calcular,
     "mek1": mek1.calcular,
     "mds": mds.calcular,
+    "meks": meks.calcular,
 }
 
 @router.post("")
@@ -31,17 +32,28 @@ def resolver_colas(datos: ColasRequest):
     if lamda <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ y μ deben ser mayores que cero.")
 
-    if modelo in ("mms", "mmsk", "mmsk_ff") and (servidores is None or servidores < 1):
+    if modelo in ("mms", "mmsk", "mmsk_ff", "mds", "meks") and (servidores is None or servidores < 1):
         raise HTTPException(status_code=400, detail="Este modelo requiere el número de servidores (S).")
 
-    if modelo in ("mm1k", "mmsk") and capacidad_sistema is None:
-        raise HTTPException(status_code=400, detail="Este modelo requiere la capacidad del sistema (K).")
+    if modelo in ("mm1k", "mmsk") and (capacidad_sistema is None or capacidad_sistema < 1):
+        raise HTTPException(status_code=400, detail="Este modelo requiere la capacidad del sistema (K) como entero ≥ 1.")
 
-    if modelo in ("mm1k_ff", "mmsk_ff") and tamano_poblacion is None:
-        raise HTTPException(status_code=400, detail="Este modelo requiere el tamaño de la población (N).")
+    if modelo in ("mm1k_ff", "mmsk_ff") and (tamano_poblacion is None or tamano_poblacion < 1):
+        raise HTTPException(status_code=400, detail="Este modelo requiere el tamaño de la población (N) como entero ≥ 1.")
 
-    if modelo == "mek1" and (not isinstance(erlang, int) or erlang < 1):
-        raise HTTPException(status_code=400, detail="El modelo M/Eₖ/1 requiere que el orden Erlang sea un entero ≥ 1.")
+    if modelo in ("mek1", "meks") and (not isinstance(erlang, int) or erlang < 1):
+        raise HTTPException(status_code=400, detail="Este modelo requiere que el orden Erlang sea un entero ≥ 1.")
+
+    if modelo == "mg1":
+        if datos.varianza_servicio is None and datos.sigma is None:
+            raise HTTPException(
+                status_code=400,
+                detail="El modelo M/G/1 requiere la varianza del tiempo de servicio (varianza_servicio) o su desviación estándar (sigma).",
+            )
+        if datos.varianza_servicio is not None and datos.varianza_servicio < 0:
+            raise HTTPException(status_code=400, detail="La varianza del servicio no puede ser negativa.")
+        if datos.sigma is not None and datos.sigma < 0:
+            raise HTTPException(status_code=400, detail="La desviación estándar del servicio no puede ser negativa.")
 
     #Costos: son opcionales, pero si se pide uno se necesitan los dos
     if (datos.costo_servidor is None) != (datos.costo_espera is None):
@@ -66,7 +78,7 @@ def resolver_colas(datos: ColasRequest):
 
 
     #Cálculo de rho
-    s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff") else 1
+    s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff", "meks") else 1
     rho = calcular_rho(lamda, mu, s_para_rho)
 
     #Estabilidad (ρ<1) solo aplica a modelos de capacidad y población infinitas

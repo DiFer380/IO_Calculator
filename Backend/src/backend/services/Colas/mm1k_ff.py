@@ -25,8 +25,9 @@ def calcular(datos, rho: float) -> dict:  # N = tamaño de población
     lambda_efectiva = lamda * (n_poblacion - l)
     w = l / lambda_efectiva
     wq = lq / lambda_efectiva
-
-    pn = [{"n": n, "valor": round(pn_raw[n], decimales)} for n in range(0, n_poblacion + 1)]
+    num_probabilidades = getattr(datos, "num_probabilidades", None)
+    tope = n_poblacion + 1 if not num_probabilidades else min(num_probabilidades, n_poblacion + 1)
+    pn = [{"n": n, "valor": round(pn_raw[n], decimales)} for n in range(0, tope)]
 
     pasos = [
         {

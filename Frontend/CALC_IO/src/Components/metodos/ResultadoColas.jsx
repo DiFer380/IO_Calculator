@@ -67,7 +67,7 @@ function ResultadoColas({ data }) {
 
   return (
     <div className="panel-resultado" key={JSON.stringify(data)}>
-      {data.modelo === 'mek1' && (
+      {(data.modelo === 'mek1' || data.modelo === 'meks') && (
         <span className="tarjeta-label" style={{ fontWeight: 'bold' }}>
           Orden Erlang truncado a {parametros.map(([, valor]) => valor)}.{' '}
           <Mate texto="Eₖ" /> entero <Mate texto="≥ 1" />
