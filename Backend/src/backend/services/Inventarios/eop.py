@@ -1,8 +1,7 @@
 import math
 
 from .comun import (
-    FACTOR_ANUAL, a_anual, c3_anual, curva_costo, fmt, lead_time_anios,
-    paso, redondear, validar_positivos,
+    costo_mantener, curva_costo, fmt, lead_time, paso, paso_c3, redondear, validar_positivos,
 )
 
 
@@ -10,49 +9,45 @@ def resolver(req):
     dec = req.decimales
     C1, C2, D, P = req.C1, req.C2, req.D, req.P
     pasos, advertencias = [], []
-    if req.unidad_tiempo:
-        factor = FACTOR_ANUAL[req.unidad_tiempo]
-        D, P = a_anual(D, req.unidad_tiempo), a_anual(P, req.unidad_tiempo)
-        pasos.extend([
-            paso("Demanda anual", "D · factor anual", f"{fmt(req.D)}·{factor}", D, dec),
-            paso("Tasa de producción anual", "P · factor anual", f"{fmt(req.P)}·{factor}", P, dec),
-        ])
-    C3 = c3_anual(req)
+    C3 = costo_mantener(req)
     if req.C3 is None:
-        pasos.append(paso("Costo de almacenamiento", "C3 = i · C1", f"{fmt(req.i)}·{fmt(C1)}", C3, dec))
-    elif req.unidad_tiempo:
-        pasos.append(paso("Costo de almacenamiento anual", "C3 · factor anual", f"{fmt(req.C3)}·{FACTOR_ANUAL[req.unidad_tiempo]}", C3, dec))
+        pasos.append(paso_c3(req, C3, dec))
     validar_positivos(C2=C2, C3=C3, D=D, P=P)
     if P <= D:
         raise ValueError("P debe ser mayor que D")
 
     f = 1 - D / P
     q = math.sqrt(2 * C2 * D / (C3 * f))
-    im = q * f
+    n = D / q
     t1, t = q / P, q / D
     t2 = t - t1
+    im = t1 * (P - D)
     pasos.extend([
-        paso("Fracción del ciclo con inventario", "f = 1 − D/P", f"1 − {fmt(D)}/{fmt(P)}", f, dec),
-        paso("Lote económico de producción", "Q* = √[2·C2·D / (C3·f)]", f"√[2·{fmt(C2)}·{fmt(D)} / ({fmt(C3)}·{fmt(f)})]", q, dec),
-        paso("Inventario máximo", "IM = Q*·f", f"{fmt(q)}·{fmt(f)}", im, dec),
-        paso("Tiempo de producción", "t1 = Q*/P", f"{fmt(q)}/{fmt(P)}", t1, dec),
+        paso("Lote económico de producción", "Q* = √[2·C2·D / (C3·(1 − D/P))]", f"√[2·{fmt(C2)}·{fmt(D)} / ({fmt(C3)}·(1 − {fmt(D)}/{fmt(P)}))]", q, dec),
+        paso("Número de corridas", "N = D/Q*", f"{fmt(D)}/{fmt(q)}", n, dec),
         paso("Tiempo del ciclo", "t = Q*/D", f"{fmt(q)}/{fmt(D)}", t, dec),
-        paso("Tiempo sin producción", "t2 = t − t1", f"{fmt(t)} − {fmt(t1)}", t2, dec),
+        paso("Tiempo de manufactura", "t1 = Q*/P", f"{fmt(q)}/{fmt(P)}", t1, dec),
+        paso("Tiempo de consumo", "t2 = Q*/D − t1", f"{fmt(t)} − {fmt(t1)}", t2, dec),
+        paso("Inventario máximo", "IM = t1·(P − D)", f"{fmt(t1)}·({fmt(P)} − {fmt(D)})", im, dec),
     ])
 
-    def costo(Q):
-        return C1 * D + C2 * D / Q + C3 * Q * f / 2
+    def costos(Q):
+        ordenar, mantener = C2 * D / Q, C3 * Q * f / 2
+        return {"CT": C1 * D + ordenar + mantener, "ordenar": ordenar, "mantener": mantener}
 
-    r = {"Q": q, "IM": im, "t1": t1, "t2": t2, "t": t,
-         "Cv": C2 * D / q + C3 * q * f / 2, "CT": costo(q)}
-    pasos.append(paso("Costo variable", "Cv = C2·D/Q* + C3·Q*·f/2", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + {fmt(C3)}·{fmt(q)}·{fmt(f)}/2", r["Cv"], dec))
-    pasos.append(paso("Costo total anual", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(r['Cv'])}", r["CT"], dec))
+    c = costos(q)
+    ct, cv = c["CT"], c["ordenar"] + c["mantener"]
+    ct_clase = C1 * D + C2 * q / D + C3 * q / 2 * f
+    r = {"Q": q, "N": n, "IM": im, "t1": t1, "t2": t2, "t": t,
+         "Cv": cv, "CT": ct, "CT_clase": ct_clase}
+    pasos.extend([
+        paso("Costo total", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec),
+        paso("Costo total según formulario de clase", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct_clase, dec),
+    ])
+    advertencias.append("El formulario de clase escribe C2·Q/D en el costo de ordenar. CT usa C2·D/Q; CT_clase reproduce el formulario.")
 
     if req.L is not None:
-        L = lead_time_anios(req)
-        if req.unidad_L or req.unidad_tiempo:
-            unidad_l = req.unidad_L or req.unidad_tiempo
-            pasos.append(paso("Tiempo de entrega en años", "L / factor anual", f"{fmt(req.L)}/{FACTOR_ANUAL[unidad_l]}", L, dec))
+        L = lead_time(req)
         if L >= t:
             ciclos = math.floor(L / t)
             nr = D * (L - ciclos * t)
@@ -60,8 +55,8 @@ def resolver(req):
             pasos.append(paso("Punto de reorden con residuo", "NR = D·(L − k·t)", f"{fmt(D)}·({fmt(L)} − {ciclos}·{fmt(t)})", nr, dec))
         else:
             nr = D * L
-            pasos.append(paso("Punto de reorden", "NR = D·L", f"{fmt(D)}·{fmt(L)}", nr, dec))
+            pasos.append(paso("Punto de reorden", "NR = L·D", f"{fmt(L)}·{fmt(D)}", nr, dec))
         r["NR"] = nr
 
-    return redondear({"modelo": "eop", "resultados": r, "pasos": pasos, "tabla": None,
-                      "curva_costo": curva_costo(costo, q), "advertencias": advertencias}, dec)
+    return redondear({"modelo": "eop", "unidad_tiempo": req.unidad_tiempo, "resultados": r, "pasos": pasos,
+                      "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": advertencias}, dec)

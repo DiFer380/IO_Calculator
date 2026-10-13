@@ -1,25 +1,15 @@
 import math
 
-from .comun import FACTOR_ANUAL, a_anual, c3_anual, curva_costo, fmt, paso, redondear, validar_positivos
+from .comun import costo_mantener, curva_costo, fmt, paso, paso_c3, redondear, validar_positivos
 
 
 def resolver(req):
     dec = req.decimales
     C1, C2, C4, D, P = req.C1, req.C2, req.C4, req.D, req.P
     pasos = []
-    if req.unidad_tiempo:
-        factor = FACTOR_ANUAL[req.unidad_tiempo]
-        D, P, C4 = a_anual(D, req.unidad_tiempo), a_anual(P, req.unidad_tiempo), a_anual(C4, req.unidad_tiempo)
-        pasos.extend([
-            paso("Demanda anual", "D · factor anual", f"{fmt(req.D)}·{factor}", D, dec),
-            paso("Tasa de producción anual", "P · factor anual", f"{fmt(req.P)}·{factor}", P, dec),
-            paso("Costo de faltante anual", "C4 · factor anual", f"{fmt(req.C4)}·{factor}", C4, dec),
-        ])
-    C3 = c3_anual(req)
+    C3 = costo_mantener(req)
     if req.C3 is None:
-        pasos.append(paso("Costo de almacenamiento", "C3 = i · C1", f"{fmt(req.i)}·{fmt(C1)}", C3, dec))
-    elif req.unidad_tiempo:
-        pasos.append(paso("Costo de almacenamiento anual", "C3 · factor anual", f"{fmt(req.C3)}·{FACTOR_ANUAL[req.unidad_tiempo]}", C3, dec))
+        pasos.append(paso_c3(req, C3, dec))
     validar_positivos(C2=C2, C3=C3, C4=C4, D=D, P=P)
     if P <= D:
         raise ValueError("P debe ser mayor que D")
@@ -27,31 +17,40 @@ def resolver(req):
     f = 1 - D / P
     q = math.sqrt(2 * C2 * D / (C3 * f) * (C3 + C4) / C4)
     s = math.sqrt(2 * C2 * D / C4 * f * C3 / (C3 + C4))
+    n = D / q
     im = q * f - s
     t1, t, t2, t3, t4 = im / (P - D), q / D, im / D, s / D, s / (P - D)
     pasos.extend([
-        paso("Fracción del ciclo con inventario", "f = 1 − D/P", f"1 − {fmt(D)}/{fmt(P)}", f, dec),
-        paso("Lote económico de producción", "Q* = √[2·C2·D·(C3+C4)/(C3·C4·f)]", f"√[2·{fmt(C2)}·{fmt(D)}·({fmt(C3)}+{fmt(C4)})/({fmt(C3)}·{fmt(C4)}·{fmt(f)})]", q, dec),
-        paso("Faltante máximo", "S* = √[2·C2·D·f·C3/(C4·(C3+C4))]", f"√[2·{fmt(C2)}·{fmt(D)}·{fmt(f)}·{fmt(C3)}/({fmt(C4)}·({fmt(C3)}+{fmt(C4)}))]", s, dec),
-        paso("Inventario máximo", "IM = Q*·f − S*", f"{fmt(q)}·{fmt(f)} − {fmt(s)}", im, dec),
-        paso("Tiempo produciendo con inventario", "t1 = IM/(P−D)", f"{fmt(im)}/({fmt(P)}−{fmt(D)})", t1, dec),
+        paso("Lote económico de producción", "Q* = √[2·C2·D / (C3·(1 − D/P))]·√[(C3+C4)/C4]", f"√[2·{fmt(C2)}·{fmt(D)} / ({fmt(C3)}·(1 − {fmt(D)}/{fmt(P)}))]·√[({fmt(C3)}+{fmt(C4)})/{fmt(C4)}]", q, dec),
+        paso("Faltante máximo", "S* = √(2·C2·D/C4)·√(1 − D/P)·√(C3/(C3+C4))", f"√(2·{fmt(C2)}·{fmt(D)}/{fmt(C4)})·√(1 − {fmt(D)}/{fmt(P)})·√({fmt(C3)}/({fmt(C3)}+{fmt(C4)}))", s, dec),
+        paso("Número de corridas", "N = D/Q*", f"{fmt(D)}/{fmt(q)}", n, dec),
+        paso("Inventario máximo", "IM = Q*·(1 − D/P) − S*", f"{fmt(q)}·(1 − {fmt(D)}/{fmt(P)}) − {fmt(s)}", im, dec),
         paso("Tiempo total del ciclo", "t = Q*/D", f"{fmt(q)}/{fmt(D)}", t, dec),
-        paso("Tiempo con inventario", "t2 = IM/D", f"{fmt(im)}/{fmt(D)}", t2, dec),
+        paso("Tiempo produciendo con inventario", "t1 = IM/(P − D)", f"{fmt(im)}/({fmt(P)} − {fmt(D)})", t1, dec),
+        paso("Tiempo consumiendo inventario", "t2 = IM/D", f"{fmt(im)}/{fmt(D)}", t2, dec),
         paso("Tiempo de faltante", "t3 = S*/D", f"{fmt(s)}/{fmt(D)}", t3, dec),
-        paso("Tiempo produciendo para reponer faltante", "t4 = S*/(P−D)", f"{fmt(s)}/({fmt(P)}−{fmt(D)})", t4, dec),
+        paso("Tiempo produciendo para reponer faltante", "t4 = S*/(P − D)", f"{fmt(s)}/({fmt(P)} − {fmt(D)})", t4, dec),
     ])
 
-    def costo(Q):
-        ratio = s / q
+    ratio = s / q
+
+    def costos(Q):
         maximo, deficit = Q * f - Q * ratio, Q * ratio
-        return C1 * D + C2 * D / Q + (C3 * maximo**2 + C4 * deficit**2) / (2 * Q * f)
+        ordenar = C2 * D / Q
+        mantener, falta = C3 * maximo**2 / (2 * Q * f), C4 * deficit**2 / (2 * Q * f)
+        return {"CT": C1 * D + ordenar + mantener + falta, "ordenar": ordenar, "mantener": mantener, "faltante": falta}
 
-    ct, cv = costo(q), costo(q) - C1 * D
+    c = costos(q)
+    ct, cv = c["CT"], c["ordenar"] + c["mantener"] + c["faltante"]
+    k = 1 / (P * D) + 1 / D
+    ct_clase = C1 * q + C2 * D / q + C3 / 2 * im**2 * k + C4 * s**2 / 2 * k
     pasos.extend([
-        paso("Costo variable", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·f)", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv, dec),
-        paso("Costo total anual", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv)}", ct, dec),
+        paso("Costo variable", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·(1 − D/P))", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv, dec),
+        paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv)}", ct, dec),
+        paso("Costo total según formulario de clase", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct_clase, dec),
     ])
-    adv = ["Las expresiones de Q*, S* y CT difieren respecto al formulario de clase; se aplican las fórmulas corregidas."]
-    return redondear({"modelo": "eop_deficit", "resultados": {"Q": q, "S": s, "faltante_max": s, "IM": im, "t1": t1,
-                      "t2": t2, "t3": t3, "t4": t4, "t": t, "Cv": cv, "CT": ct},
-                      "pasos": pasos, "tabla": None, "curva_costo": curva_costo(costo, q), "advertencias": adv}, dec)
+    adv = ["El CT del formulario de clase usa C1·Q y factores de tiempo que no corresponden al ciclo. CT usa la fórmula correcta; CT_clase reproduce el formulario."]
+    return redondear({"modelo": "eop_deficit", "unidad_tiempo": req.unidad_tiempo,
+                      "resultados": {"Q": q, "S": s, "faltante_max": s, "N": n, "IM": im, "t1": t1,
+                                     "t2": t2, "t3": t3, "t4": t4, "t": t, "Cv": cv, "CT": ct, "CT_clase": ct_clase},
+                      "pasos": pasos, "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": adv}, dec)
