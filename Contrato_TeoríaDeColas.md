@@ -241,6 +241,53 @@ Puedes implementarlo como un caso particular de M/G/1 con `varianza_servicio = 0
 
 ---
 
+### 2.10b M/M/S/S (pérdida de Erlang, sin cola) — identificador `mmss`
+
+**Entradas:** λ, μ, S (`servidores`; la capacidad del sistema es S)
+**Validación:** no exige `ρ < 1` (sin cola, siempre es estable); ρ = λ/(S·μ) puede ser ≥ 1.
+
+**Orden de cálculo (exacto):**
+1. `a = λ/μ`
+2. `Pn = (aⁿ/n!) / Σ_{j=0..S} aʲ/j!`  para n = 0..S (`P0` es el caso n=0)
+3. `B = P_S` — probabilidad de bloqueo (Erlang B); va en `probabilidad_sistema_lleno`
+4. `λ̄ = λ(1 - B)`
+5. `L = a(1 - B)`, `Lq = 0`, `W = 1/μ`, `Wq = 0`
+6. Utilización real por servidor: `L / S · 100`
+
+**Caso de prueba (ejemplo del curso):** S=3, λ=10, μ=20 → `B = 0.012658`, `P0 = 0.607595`, `λ̄ = 9.873418`, `L = 0.493671`. Verificable con la recursión `B(S) = a·B(S-1) / (S + a·B(S-1))`.
+
+Admite `tipo_costos = "detallado"` con `costo_perdida` (Cp), ya que existe probabilidad de rechazo.
+
+---
+
+### 2.10c Modelos generales M/G/s, G/G/1, G/G/s, G/D/1 y G/D/s — identificadores `mgs`, `gg1`, `ggs`, `gd1`, `gds`
+
+**Ninguno tiene fórmula cerrada exacta.** La calculadora usa la aproximación de **Allen-Cunneen** (para S=1 equivale a Kingman / Pollaczek-Khintchine ajustada). Los resultados son aproximados y no se devuelve `P0` ni `Pn`. Núcleo compartido: `services/Colas/gen.py` (cada modelo es un envoltorio fino).
+
+**Coeficientes de variación:** `Ca² = (λ·σₐ)²` (llegadas) y `Cs² = (μ·σ)²` (servicio), con σₐ = desviación estándar del tiempo **entre llegadas** (`sigma_llegadas`) y σ = desviación estándar del tiempo de **servicio** (`sigma`).
+
+| Modelo | `modelo` | Servidores | Ca² | Cs² | Entradas |
+|---|---|---|---|---|---|
+| M/G/s | `mgs` | S | 1 (Poisson) | (μσ)² | λ, μ, S, σ |
+| G/G/1 | `gg1` | 1 | (λσₐ)² | (μσ)² | λ, μ, σₐ, σ |
+| G/G/s | `ggs` | S | (λσₐ)² | (μσ)² | λ, μ, S, σₐ, σ |
+| G/D/1 | `gd1` | 1 | (λσₐ)² | 0 | λ, μ, σₐ |
+| G/D/s | `gds` | S | (λσₐ)² | 0 | λ, μ, S, σₐ |
+
+**Validación:** `ρ = λ/(S·μ) < 1`.
+
+**Orden de cálculo:**
+1. `ρ = λ / (S·μ)`
+2. `Lq(M/M/s)`: con `a = λ/μ`, `Pw = (aˢ/(S!(1-ρ))) / (Σ_{n<S} aⁿ/n! + aˢ/(S!(1-ρ)))` (Erlang C) y `Lq(M/M/s) = Pw·ρ/(1-ρ)`; para S=1 es `ρ²/(1-ρ)`
+3. `Lq ≈ Lq(M/M/s) · (Ca² + Cs²) / 2`
+4. `Wq = Lq/λ`, `W = Wq + 1/μ`, `L = λ·W`
+
+**Casos de prueba (consistencia con modelos exactos):** `ggs` con σₐ=1/λ y σ=1/μ reproduce `mms`; `mgs` con σ=1/μ reproduce `mms`; `gg1` con σₐ=1/λ y σ=1/μ reproduce `mm1`; `gg1` con σₐ=1/λ reproduce `mg1`; `gd1` con σₐ=1/λ reproduce `md1`. Ejemplo: λ=2, μ=3, σ=0.2, σₐ=0.5 en `gg1` da Lq≈0.9067 con σₐ=1/λ (igual que `mg1`).
+
+**Errores:** falta `sigma` (mgs, gg1, ggs) o `sigma_llegadas` (gg1, ggs, gd1, gds) → 400; desviaciones negativas → 400.
+
+---
+
 ### 2.11 Costos (opcional — aplica a todos los modelos resolubles)
 
 No todos los problemas de teoría de colas traen costos, así que **este bloque es completamente opcional**: solo se calcula si el usuario envía `costo_servidor` (Cs) y `costo_espera` (Cq). Si no vienen, la respuesta trae `"costos": null` y los pasos del procedimiento no incluyen la parte de costos.
@@ -260,7 +307,7 @@ No todos los problemas de teoría de colas traen costos, así que **este bloque 
 
 **Sobre λ̄:** el bloque de costos siempre usa la **tasa de llegada efectiva** del modelo:
 - Fuente finita (`mm1k_ff`, `mmsk_ff`): `λ̄ = λ·(N - L)`
-- Capacidad finita (`mm1k`, `mmsk`): `λ̄ = λ·(1 - P_K)`
+- Capacidad finita (`mm1k`, `mmsk`, `mmss`): `λ̄ = λ·(1 - P_K)`
 - Capacidad y fuente infinitas (`mm1`, `mms`, `mg1`, `md1`, `mek1`): no hay pérdida ni población finita, así que `λ̄ = λ`
 
 Las fórmulas de apoyo `Lq = k - ((λ+μ)/λ)·(1 - P0)` y `Ls = Lq + (1 - P0)` que acompañan al formulario de costos son exactamente las del modelo de fuente finita de la sección 2.5 — no se recalculan aquí, se reutiliza lo que ya devolvió el modelo.
@@ -279,12 +326,12 @@ Modo alterno al de la sección 2.11 (`tipo_costos = "sistema"`, el valor por def
 |---|---|---|---|
 | `costo_servidor` | Cs | Q/(servidor·hora) | junto con `costo_espera` |
 | `costo_espera` | Cw | Q/(cliente·hora) | junto con `costo_servidor` |
-| `costo_perdida` | Cp | Q/cliente perdido | opcional; **solo** válido si `modelo` es `mm1k` o `mmsk` (los únicos con PK) |
+| `costo_perdida` | Cp | Q/cliente perdido | opcional; **solo** válido si `modelo` es `mm1k`, `mmsk` o `mmss` (los únicos con PK) |
 | `costo_otros` | Co | Q/hora | opcional, default 0 |
 
 **Validación:** igual que 2.11, `costo_servidor` y `costo_espera` van en pareja (0 si no aplica). Si viene `costo_perdida` pero `tipo_costos` no es `"detallado"`, o el modelo no tiene capacidad finita (no es `mm1k`/`mmsk`), error 400.
 
-**Orden de cálculo** (usa `Lq` y `S` ya calculados por el modelo; para `mm1k`/`mmsk` también usa λ y `PK` = `probabilidad_sistema_lleno`):
+**Orden de cálculo** (usa `Lq` y `S` ya calculados por el modelo; para `mm1k`/`mmsk`/`mmss` también usa λ y `PK` = `probabilidad_sistema_lleno`):
 
 1. `Cq = Cw · Lq` — costo de espera en cola
 2. `Ccap = Cs · S` — costo de capacidad
@@ -360,19 +407,21 @@ Un solo formato de entrada y un solo formato de salida para **todos** los modelo
 
 | Campo | Tipo | Requerido para | Descripción |
 |---|---|---|---|
-| `modelo` | string (enum) | siempre | `"mm1"`, `"mms"`, `"mm1k"`, `"mmsk"`, `"mm1k_ff"`, `"mmsk_ff"`, `"mg1"`, `"md1"`, `"mek1"`, `"mds"`, `"meks"` |
+| `modelo` | string (enum) | siempre | `"mm1"`, `"mms"`, `"mm1k"`, `"mmsk"`, `"mm1k_ff"`, `"mmsk_ff"`, `"mg1"`, `"md1"`, `"mek1"`, `"mds"`, `"meks"`, `"mmss"`, `"mgs"`, `"gg1"`, `"ggs"`, `"gd1"`, `"gds"` |
 | `lambda` | float > 0 | siempre | λ |
 | `mu` | float > 0 | siempre | μ (por servidor) |
-| `servidores` | int ≥ 1 | mms, mmsk, mmsk_ff, mds, meks | S — en `mds` solo afecta a los costos (la fórmula del curso no depende de S) |
+| `servidores` | int ≥ 1 | mms, mmsk, mmsk_ff, mds, meks, mmss, mgs, ggs, gds | S — en `mds` solo afecta a los costos (la fórmula del curso no depende de S) |
 | `capacidad_sistema` | int ≥ 1 | mm1k, mmsk | K (capacidad del sistema, fuente infinita) |
 | `tamano_poblacion` | int ≥ 1 | mm1k_ff, mmsk_ff | N (tamaño de la población, fuente finita) |
 | `orden_erlang` | int ≥ 1 | mek1, meks | k |
-| `varianza_servicio` | float ≥ 0 | mg1 | σ² |
-| `num_probabilidades` | int ≥ 1 (opcional; sin enviar: 10 en mm1/mms, rango completo n=0..K o N en los modelos finitos) | todos excepto mg1/md1/mek1/mds/meks | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
+| `varianza_servicio` | float ≥ 0 | mg1, mgs, gg1, ggs (alternativa a `sigma`; se convierte con σ = √σ²) | σ² |
+| `sigma` | float ≥ 0 | mg1, mgs, gg1, ggs | σ, desviación estándar del tiempo de servicio |
+| `sigma_llegadas` | float ≥ 0 | gg1, ggs, gd1, gds | σₐ, desviación estándar del tiempo entre llegadas |
+| `num_probabilidades` | int ≥ 1 (opcional; sin enviar: 10 en mm1/mms, rango completo n=0..K o N en los modelos finitos) | todos excepto mg1/md1/mek1/mds/meks/mgs/gg1/ggs/gd1/gds | cuántos valores de Pₙ devolver (n = 0..min(num_probabilidades-1, K o N si aplica)) |
 | `tipo_costos` | string (enum), default `"sistema"` | ninguno — solo aplica si se piden costos | `"sistema"` (2.11, desglose por servidores ocupados/ociosos) o `"detallado"` (2.12, desglose por espera/capacidad/pérdidas/otros) |
 | `costo_servidor` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cs, costo del servidor por unidad de tiempo. Va en pareja con `costo_espera` |
 | `costo_espera` | float ≥ 0 (opcional) | ninguno — es opcional en todos | Cq/Cw, costo de espera/paro por unidad de tiempo. Va en pareja con `costo_servidor` |
-| `costo_perdida` | float ≥ 0 (opcional) | solo con `tipo_costos="detallado"` y modelo `mm1k`/`mmsk` | Cp, costo por cliente perdido (ver 2.12) |
+| `costo_perdida` | float ≥ 0 (opcional) | solo con `tipo_costos="detallado"` y modelo `mm1k`/`mmsk`/`mmss` | Cp, costo por cliente perdido (ver 2.12) |
 | `costo_otros` | float ≥ 0 (opcional, default 0) | solo tiene efecto con `tipo_costos="detallado"` | Co, otros costos del sistema por unidad de tiempo (ver 2.12) |
 
 Campos no requeridos por el modelo elegido pueden omitirse o mandarse en `null` — el backend los ignora, pero si vienen con un valor y el modelo no los usa, tampoco debería fallar por eso (simplemente los descarta).
@@ -441,11 +490,11 @@ Cuando sí se piden costos (`costo_servidor` y `costo_espera` en el request), `c
 | `metricas.rho` | ρ |
 | `metricas.P0` | probabilidad de sistema vacío |
 | `metricas.L`, `.Lq`, `.W`, `.Wq` | métricas estándar; siempre presentes salvo que el modelo no las defina (no es el caso de ninguno aquí) |
-| `metricas.lambda_efectiva` | λ̄; solo no-null en modelos con capacidad o población finita (mm1k, mmsk, mm1k_ff, mmsk_ff) |
-| `metricas.probabilidad_sistema_lleno` | P_K; solo no-null en modelos de capacidad finita (mm1k, mmsk) |
+| `metricas.lambda_efectiva` | λ̄; solo no-null en modelos con capacidad o población finita (mm1k, mmsk, mmss, mm1k_ff, mmsk_ff) |
+| `metricas.probabilidad_sistema_lleno` | P_K; solo no-null en modelos de capacidad finita (mm1k, mmsk, mmss) |
 | `metricas.probabilidad_espera` | Pw (Erlang C); solo no-null en mms |
 | `metricas.utilizacion_porcentual` | ρ × 100, como comodidad para el frontend |
-| `distribucion_probabilidades` | lista de {n, valor}; vacía en mg1/md1/mek1/mds/meks (no tienen Pₙ cerrada) |
+| `distribucion_probabilidades` | lista de {n, valor}; vacía en mg1/md1/mek1/mds/meks/mgs/gg1/ggs/gd1/gds (no tienen Pₙ cerrada) |
 | `pasos` | desglose ordenado del cálculo para mostrar "paso a paso" en el frontend — descripción en español, fórmula en notación matemática, y el resultado numérico de ese paso |
 | `costos` | bloque **opcional**: `null` si el request no traía Cs y Cq; si los traía, los costos de la sección 2.11 (`costo_unitario_total`, `servidores_ocupados`, `servidores_ociosos`, `costo_total_servicio`, `costo_total_ociosos`, `costo_total_espera`, `costo_total`) |
 
@@ -478,10 +527,12 @@ Ejemplos de mensajes sugeridos:
 | `mg1` | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
 | `md1` | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
 | `mek1` (s=1) | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ (solo P0) | ✅ confirmado por 2 fuentes |
-| `meks` | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ fórmula del curso (aprox.; sin fórmula cerrada exacta para S>1), ver 2.9b |
+| `meks` | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ fórmula del curso (aprox.; sin fórmula cerrada exacta para S>1), ver 2.9b |
+| `mmss` | ✅ | (= S) | ❌ | ❌ | ❌ | ✅ | ✅ exacto (Erlang B), ver 2.10b |
+| `mgs`, `gg1`, `ggs`, `gd1`, `gds` | S (los de varios servidores) | ❌ | ❌ | ❌ | ❌ (usan `sigma` / `sigma_llegadas`) | ❌ | ⚠️ aproximación de Allen-Cunneen, ver 2.10c |
 | `mds` | ✅ (solo costos) | ❌ | ❌ | ❌ | ❌ | ❌ | ⚠️ fórmula del curso (independiente de S; sin fórmula cerrada exacta para S>1), ver 2.10 |
 
-**Costos:** `costo_servidor` (Cs) y `costo_espera` (Cq) son opcionales y aplican a **todos** los modelos de la tabla, incluidos `mds` y `meks`. Ver sección 2.11.
+**Costos:** `costo_servidor` (Cs) y `costo_espera` (Cq) son opcionales y aplican a **todos** los modelos de la tabla, incluidos `mds`, `meks`, `mmss` y los modelos generales de 2.10c. Ver sección 2.11.
 
 ---
 
@@ -491,6 +542,8 @@ Ejemplos de mensajes sugeridos:
 2. `Teoria_de_colas.md` — extracto de fórmulas de la tesis (TFG) *"Modelos de Teoría de Colas"*, Gabriel Esteban Velázquez.
 
 **Conclusión:** todos los modelos con fórmula cerrada en este documento (M/M/1, M/M/S, M/M/1/K, M/M/S/K, sus versiones de fuente finita, M/G/1, M/D/1 y M/Eₖ/1) están **verificados por dos fuentes independientes** además de coincidir con la teoría estándar de colas (Hillier & Lieberman es la referencia clásica de la que se derivan estas fórmulas, incluyendo la explicación textual que trae la tesis). Puedes implementarlos con confianza.
+
+Los modelos G (M/G/s, G/G/1, G/G/s, G/D/1, G/D/s) tampoco tienen fórmula cerrada exacta y se resuelven con la aproximación de Allen-Cunneen (2.10c); M/M/S/S sí es exacto (2.10b).
 
 Los dos casos multiservidor — M/D/s y M/Eₖ/s con más de un servidor — **no tienen fórmula cerrada exacta** (limitación matemática real, documentada en la tesis). La calculadora implementa las fórmulas de las diapositivas del curso (`mds.pdf`, `mEks.pdf`), que son aproximaciones tipo Pollaczek-Khintchine; coinciden con los ejemplos del curso, pero no deben tomarse como solución exacta. Conviene confirmar con la Inga. Nora García que esa es la fórmula que espera en el curso.
 

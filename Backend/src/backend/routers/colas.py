@@ -1,6 +1,8 @@
+import math
+
 from fastapi import APIRouter, HTTPException
 from backend.schemas.colas import ColasRequest
-from backend.services.Colas import mm1, mms, mm1k, mmsk, mm1k_ff, mmsk_ff, mg1, md1, mek1, mds, meks
+from backend.services.Colas import mm1, mms, mm1k, mmsk, mm1k_ff, mmsk_ff, mg1, md1, mek1, mds, meks, mmss, mgs, gg1, ggs, gd1, gds
 from backend.services.Colas.comun import calcular_rho, validar_estabilidad
 
 router = APIRouter(prefix="/api/colas", tags=["Teoría de Colas"])
@@ -17,6 +19,12 @@ MODELOS = {
     "mek1": mek1.calcular,
     "mds": mds.calcular,
     "meks": meks.calcular,
+    "mmss": mmss.calcular,
+    "mgs": mgs.calcular,
+    "gg1": gg1.calcular,
+    "ggs": ggs.calcular,
+    "gd1": gd1.calcular,
+    "gds": gds.calcular,
 }
 
 @router.post("")
@@ -32,7 +40,7 @@ def resolver_colas(datos: ColasRequest):
     if lamda <= 0 or mu <= 0:
         raise HTTPException(status_code=400, detail="λ y μ deben ser mayores que cero.")
 
-    if modelo in ("mms", "mmsk", "mmsk_ff", "mds", "meks") and (servidores is None or servidores < 1):
+    if modelo in ("mms", "mmsk", "mmsk_ff", "mds", "meks", "mmss", "mgs", "ggs", "gds") and (servidores is None or servidores < 1):
         raise HTTPException(status_code=400, detail="Este modelo requiere el número de servidores (S).")
 
     if modelo in ("mm1k", "mmsk") and (capacidad_sistema is None or capacidad_sistema < 1):
@@ -55,6 +63,17 @@ def resolver_colas(datos: ColasRequest):
         if datos.sigma is not None and datos.sigma < 0:
             raise HTTPException(status_code=400, detail="La desviación estándar del servicio no puede ser negativa.")
 
+    if modelo in ("mgs", "gg1", "ggs"):
+        if datos.sigma is None and datos.varianza_servicio is not None:
+            if datos.varianza_servicio < 0:
+                raise HTTPException(status_code=400, detail="La varianza del servicio no puede ser negativa.")
+            datos.sigma = math.sqrt(datos.varianza_servicio)
+        elif datos.sigma is None or datos.sigma < 0:
+            raise HTTPException(status_code=400, detail="Este modelo requiere la desviación estándar del servicio (σ ≥ 0).")
+
+    if modelo in ("gg1", "ggs", "gd1", "gds") and (datos.sigma_llegadas is None or datos.sigma_llegadas < 0):
+        raise HTTPException(status_code=400, detail="Este modelo requiere la desviación estándar del tiempo entre llegadas (σₐ ≥ 0).")
+
     #Costos: son opcionales, pero si se pide uno se necesitan los dos
     if (datos.costo_servidor is None) != (datos.costo_espera is None):
         raise HTTPException(
@@ -70,19 +89,19 @@ def resolver_colas(datos: ColasRequest):
                 status_code=400,
                 detail="El costo por cliente perdido (Cp) solo aplica con tipo_costos='detallado'.",
             )
-        if modelo not in ("mm1k", "mmsk"):
+        if modelo not in ("mm1k", "mmsk", "mmss"):
             raise HTTPException(
                 status_code=400,
-                detail="El costo por cliente perdido (Cp) solo aplica a modelos con capacidad finita (mm1k, mmsk).",
+                detail="El costo por cliente perdido (Cp) solo aplica a modelos con capacidad finita (mm1k, mmsk, mmss).",
             )
 
 
     #Cálculo de rho
-    s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff", "meks") else 1
+    s_para_rho = servidores if modelo in ("mms", "mmsk", "mmsk_ff", "meks", "mmss", "mgs", "ggs", "gds") else 1
     rho = calcular_rho(lamda, mu, s_para_rho)
 
     #Estabilidad (ρ<1) solo aplica a modelos de capacidad y población infinitas
-    if modelo not in ("mm1k", "mmsk", "mm1k_ff", "mmsk_ff"):
+    if modelo not in ("mm1k", "mmsk", "mm1k_ff", "mmsk_ff", "mmss"):
         try:
             validar_estabilidad(rho)
         except ValueError as err:

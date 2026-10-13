@@ -39,6 +39,12 @@ La calculadora actual soporta estos modelos de colas:
 - M/Ek/1
 - M/D/s
 - M/Ek/s
+- M/M/S/S
+- M/G/s
+- G/G/1
+- G/G/s
+- G/D/1
+- G/D/s
 
 Los nombres que aparecen en la interfaz son los que se usan en el frontend:
 
@@ -53,8 +59,14 @@ Los nombres que aparecen en la interfaz son los que se usan en el frontend:
 - `M/Ek/1`
 - `M/D/s`
 - `M/Ek/s`
+- `M/M/S/S`
+- `M/G/s`
+- `G/G/1`
+- `G/G/s`
+- `G/D/1`
+- `G/D/s`
 
-> En la API del backend, los modelos se identifican con claves como `mm1`, `mms`, `mm1k`, `mmsk`, `mm1k_ff`, `mmsk_ff`, `mg1`, `md1`, `mek1`, `mds` y `meks`.
+> En la API del backend, los modelos se identifican con claves como `mm1`, `mms`, `mm1k`, `mmsk`, `mm1k_ff`, `mmsk_ff`, `mg1`, `md1`, `mek1`, `mds`, `meks`, `mmss`, `mgs`, `gg1`, `ggs`, `gd1` y `gds`.
 
 <div class="page" />
 
@@ -89,10 +101,11 @@ La pantalla genera:
 | -------- | -------------- |
 |`λ` (lambda): tasa de llegada de clientes al sistema. | - Se interpreta como clientes por unidad de tiempo.<br>  - Debe ser mayor que 0. |
 |`μ` (mu): tasa de servicio del sistema. | - Se interpreta como clientes atendidos por unidad de tiempo.<br>  - Debe ser mayor que 0. |
-|`S`: número de servidores. | - Se usa en modelos `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/D/s` y `M/Ek/s`.<br> - La calculadora exige que exista un valor válido para estos casos. |
+|`S`: número de servidores. | - Se usa en `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/M/S/S`, `M/D/s`, `M/Ek/s`, `M/G/s`, `G/G/s` y `G/D/s`.<br> - La calculadora exige que exista un valor válido para estos casos. |
 |`K`: capacidad del sistema. |- Se usa en `M/M/1/K` y `M/M/S/K`.<br> - Representa el número máximo de clientes permitidos en el sistema.<br> - En la interfaz aparece como capacidad del sistema. |
 |`N`: tamaño de la población / fuente finita. | - Se usa en `M/M/1/K_FF` y `M/M/S/K_FF`.<br> - Representa cuántos clientes potenciales existen en la fuente finita.<br> - En la interfaz aparece como `N (k)`. |
-|`σ`: desviación estándar del tiempo de servicio. | - Requerido únicamente para `M/G/1`.<br> - Permite modelar tiempos de servicio con variabilidad general. |
+|`σ`: desviación estándar del tiempo de servicio. | - Requerido para `M/G/1`, `M/G/s`, `G/G/1` y `G/G/s`.<br> - Permite modelar tiempos de servicio con variabilidad general. |
+|`σₐ`: desviación estándar del tiempo entre llegadas. | - Requerido para `G/G/1`, `G/G/s`, `G/D/1` y `G/D/s`.<br> - Permite modelar llegadas que no son Poisson. |
 |`E_k`: orden Erlang. | - Requerido para `M/Ek/1` y `M/Ek/s`.<br> - Debe ser un entero mayor o igual a 1. |
 |`Cs`: costo del servidor. | - Costo asociado al servicio o mantenimiento del servidor. |
 |`Cq`: costo de espera / paro. | - Costo asociado al tiempo que los clientes pasan esperando. |
@@ -173,6 +186,15 @@ La validación del backend también refleja esta diferencia:
   - Usa la fórmula del curso con `ρ = λ/(Sμ)`.
 
 > `M/D/s` y `M/Ek/s` con más de un servidor no tienen fórmula cerrada exacta; la calculadora aplica las fórmulas vistas en clase, que son aproximaciones. No devuelven `P0` ni distribución de probabilidades.
+
+- `M/M/S/S`: `S` servidores sin sala de espera (la capacidad es `S`).
+  - Es la pérdida de Erlang: un cliente que llega con todos los servidores ocupados se pierde.
+  - Resultado exacto; devuelve la probabilidad de bloqueo y la distribución `Pn`. No hay cola (`Lq = 0`, `Wq = 0`).
+
+- Modelos generales `M/G/s`, `G/G/1`, `G/G/s`, `G/D/1` y `G/D/s`: llegadas y/o servicio con distribución general.
+  - Se calculan con la aproximación de Allen-Cunneen, porque no tienen fórmula cerrada exacta.
+  - Piden `σ` (servicio) y/o `σₐ` (tiempo entre llegadas): `M/G/s` pide `σ`; `G/G/1` y `G/G/s` piden `σ` y `σₐ`; `G/D/1` y `G/D/s` solo `σₐ` (servicio fijo).
+  - Con los parámetros adecuados reproducen los modelos exactos (por ejemplo `G/G/s` con llegadas y servicio exponenciales da lo mismo que `M/M/S`). No devuelven `P0` ni `Pn`.
 
 <div class="page" />
 
@@ -297,6 +319,30 @@ Usa este modelo cuando:
 - conoces el orden `k`,
 - `λ < S·μ`.
 
+### Modelo M/M/S/S
+
+Campos: `λ`, `μ`, `S`.
+
+Usa este modelo cuando:
+
+- hay `S` servidores y ninguna sala de espera,
+- los clientes que llegan con todo ocupado se pierden (por ejemplo, un conmutador telefónico),
+- puedes pedir también el costo por cliente perdido (`Cp`) en costos detallados.
+
+### Modelos M/G/s, G/G/1, G/G/s, G/D/1 y G/D/s
+
+Campos:
+
+| Modelo | Campos |
+|---|---|
+| `M/G/s` | `λ`, `μ`, `S`, `σ` |
+| `G/G/1` | `λ`, `μ`, `σₐ`, `σ` |
+| `G/G/s` | `λ`, `μ`, `S`, `σₐ`, `σ` |
+| `G/D/1` | `λ`, `μ`, `σₐ` |
+| `G/D/s` | `λ`, `μ`, `S`, `σₐ` |
+
+Usa estos modelos cuando el tiempo entre llegadas y/o el de servicio no son exponenciales. Los resultados son aproximados y exigen `λ < S·μ`.
+
 <div class="page" />
 
 <center>
@@ -377,16 +423,17 @@ Es decir:
 La API valida varios casos para evitar errores lógicos:
 
 - `λ > 0` y `μ > 0`.
-- Para `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/D/s` y `M/Ek/s`, se exige `S`.
+- Para `M/M/S`, `M/M/S/K`, `M/M/S/K_FF`, `M/M/S/S`, `M/D/s`, `M/Ek/s`, `M/G/s`, `G/G/s` y `G/D/s`, se exige `S`.
 - Para `M/M/1/K` y `M/M/S/K`, se exige `K`.
 - Para `M/M/1/K_FF` y `M/M/S/K_FF`, se exige `N`.
 - Para `M/Ek/1` y `M/Ek/s`, `E_k` debe ser entero mayor o igual a 1.
-- Para `M/G/1`, `σ` debe ser mayor o igual a 0.
+- Para `M/G/1`, `M/G/s`, `G/G/1` y `G/G/s`, `σ` debe ser mayor o igual a 0.
+- Para `G/G/1`, `G/G/s`, `G/D/1` y `G/D/s`, se exige `σₐ` mayor o igual a 0.
 - Si se piden costos, deben ingresarse ambos `Cs` y `Cq`.
 
 Además, la calculadora verifica estabilidad en los modelos con fuente infinita:
 
-- `ρ < 1` para modelos tipo `M/M/1`, `M/M/S`, `M/G/1`, `M/D/1`, `M/Ek/1`, `M/D/s` (con `ρ = λ/μ`) y `M/Ek/s` (con `ρ = λ/(Sμ)`).
+- `ρ < 1` para modelos tipo `M/M/1`, `M/M/S`, `M/G/1`, `M/D/1`, `M/Ek/1`, `M/D/s` (con `ρ = λ/μ`), `M/Ek/s`, `M/G/s`, `G/G/1`, `G/G/s`, `G/D/1` y `G/D/s` (con `ρ = λ/(Sμ)`). `M/M/S/S` no exige estabilidad porque no tiene cola.
 
 En los modelos con capacidad finita o fuente finita, la lógica cambia y no se aplica la misma validación de estabilidad clásica.
 
@@ -456,7 +503,8 @@ Si el problema dice que la población total disponible es finita, usa:
 - `M/G/1` para servicio general con `σ`,
 - `M/D/1` para servicio fijo,
 - `M/Ek/1` para servicio Erlang,
-- `M/D/s` y `M/Ek/s` si hay varios servidores (con las salvedades de la sección 4.4).
+- `M/D/s` y `M/Ek/s` si hay varios servidores, y `M/G/s`, `G/G/1`, `G/G/s`, `G/D/1`, `G/D/s` si también las llegadas son generales (con las salvedades de la sección 4.4),
+- `M/M/S/S` si no hay sala de espera y los clientes se pierden.
 
 <div class="page" />
 
@@ -476,6 +524,10 @@ Si el problema dice que la población total disponible es finita, usa:
 - `M/Ek/1` = servicio Erlang con orden `E_k`.
 - `M/D/s` = servicio determinístico, varios servidores (fórmula del curso).
 - `M/Ek/s` = servicio Erlang, varios servidores (fórmula del curso).
+- `M/M/S/S` = varios servidores sin cola, clientes perdidos (pérdida de Erlang).
+- `M/G/s` = servicio general, varios servidores (aproximación).
+- `G/G/1` y `G/G/s` = llegadas y servicio generales, uno o varios servidores (aproximación).
+- `G/D/1` y `G/D/s` = llegadas generales, servicio determinístico (aproximación).
 
 <div class="page" />
 

@@ -15,6 +15,12 @@ const modelos = [
   { key: 'mek1', nombre: 'M/Ek/1', ayuda: 'Un servidor; servicio Erlang; necesitas el orden Ek.' },
   { key: 'mds', nombre: 'M/D/s', ayuda: 'Varios servidores; servicio determinístico. (equivale a M/D/1 con λ < μ)' },
   { key: 'meks', nombre: 'M/Ek/s', ayuda: 'Varios servidores; servicio Erlang; necesitas S y el orden Ek. Usa la fórmula del curso (Pollaczek-Khintchine con ρ = λ/(Sμ)).' },
+  { key: 'mmss', nombre: 'M/M/S/S', ayuda: 'Varios servidores sin sala de espera (capacidad = S); se pierden los clientes que llegan con todos ocupados (pérdida de Erlang).' },
+  { key: 'mgs', nombre: 'M/G/s', ayuda: 'Varios servidores; servicio general; necesitas σ. Aproximación (Allen-Cunneen), no hay fórmula cerrada exacta.' },
+  { key: 'gg1', nombre: 'G/G/1', ayuda: 'Un servidor; llegadas y servicio generales; necesitas σₐ (entre llegadas) y σ (servicio). Aproximación de Kingman / Allen-Cunneen.' },
+  { key: 'ggs', nombre: 'G/G/s', ayuda: 'Varios servidores; llegadas y servicio generales; necesitas σₐ y σ. Aproximación de Allen-Cunneen.' },
+  { key: 'gd1', nombre: 'G/D/1', ayuda: 'Un servidor; servicio determinístico; llegadas generales, necesitas σₐ. Aproximación.' },
+  { key: 'gds', nombre: 'G/D/s', ayuda: 'Varios servidores; servicio determinístico; llegadas generales, necesitas σₐ. Aproximación.' },
 ]
 
 const TIPOS_COSTO = [
@@ -31,6 +37,11 @@ const TIPOS_COSTO = [
 ]
 
 
+// Modelos que piden S, σ (servicio) y σₐ (entre llegadas)
+const CON_S = ['mms', 'mmsk', 'mmsk_ff', 'mds', 'meks', 'mmss', 'mgs', 'ggs', 'gds']
+const CON_SIGMA = ['mg1', 'mgs', 'gg1', 'ggs']
+const CON_SIGMA_A = ['gg1', 'ggs', 'gd1', 'gds']
+
 function DatosColas({ onCalcular }) {
   const [modelo, setModelo] = useState('mm1')
   const [lambda, setLambda] = useState('')
@@ -41,6 +52,7 @@ function DatosColas({ onCalcular }) {
   const [tamanoPoblacion, setTamanoPoblacion] = useState('')
   const [ordenErlang, setOrdenErlang] = useState('')
   const [sigma, setSigma] = useState('')
+  const [sigmaLlegadas, setSigmaLlegadas] = useState('')
   const [tipoCostos, setTipoCostos] = useState("sistema")
   const [costoServidor, setCostoServidor] = useState('')
   const [costoEspera, setCostoEspera] = useState('')
@@ -49,17 +61,17 @@ function DatosColas({ onCalcular }) {
   const [error, setError] = useState(null)
   const [cargando, setCargando] = useState(false)
 
-  const esCapacidadFinita = ["mm1k", "mmsk"].includes(modelo);
+  const esCapacidadFinita = ["mm1k", "mmsk", "mmss"].includes(modelo);
 
   function validar() {
     if (!lambda || !mu) return 'Ingresa la tasa de llegada (λ) y la tasa de servicio (μ).'
     if (Number.isNaN(parseNumero(lambda)) || Number.isNaN(parseNumero(mu))) {
       return 'λ y μ deben ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
-    if (['mms', 'mmsk', 'mmsk_ff', 'mds', 'meks'].includes(modelo) && !servidores) {
+    if (CON_S.includes(modelo) && !servidores) {
       return 'Ingresa el número de servidores (S).'
     }
-    if (['mms', 'mmsk', 'mmsk_ff', 'mds', 'meks'].includes(modelo) && Number(servidores) < 1) {
+    if (CON_S.includes(modelo) && Number(servidores) < 1) {
       return 'El número de servidores (S) debe ser un entero ≥ 1.'
     }
     if (['mm1k', 'mmsk'].includes(modelo) && !capacidad) {
@@ -80,19 +92,25 @@ function DatosColas({ onCalcular }) {
     if (modelo === 'mmsk_ff' && servidores && tamanoPoblacion && Number(servidores) > Number(tamanoPoblacion)) {
       return 'El modelo M/M/S/K con fuente finita requiere que S ≤ N.'
     }
+    if (CON_SIGMA_A.includes(modelo) && !sigmaLlegadas) {
+      return 'Ingresa la desviación estándar del tiempo entre llegadas (σₐ).'
+    }
+    if (CON_SIGMA_A.includes(modelo) && (Number.isNaN(parseNumero(sigmaLlegadas)) || parseNumero(sigmaLlegadas) < 0)) {
+      return 'σₐ debe ser un número, fracción u operación válida y no negativo.'
+    }
     if (['mek1', 'meks'].includes(modelo) && !ordenErlang) {
       return 'Ingresa el orden Erlang (k).'
     }
     if (['mek1', 'meks'].includes(modelo) && Number(ordenErlang) < 1) {
       return 'El orden Erlang (k) debe ser un entero ≥ 1.'
     }
-    if (modelo === 'mg1' && !sigma) {
+    if (CON_SIGMA.includes(modelo) && !sigma) {
       return 'Ingresa la desviación estándar del tiempo de servicio (σ).'
     }
-    if (modelo === 'mg1' && Number.isNaN(parseNumero(sigma))) {
+    if (CON_SIGMA.includes(modelo) && Number.isNaN(parseNumero(sigma))) {
       return 'σ debe ser un número, fracción u operación válida (ej. 60/13, 1/2+1/3, 2*3).'
     }
-    if (modelo === 'mg1' && parseNumero(sigma) < 0) {
+    if (CON_SIGMA.includes(modelo) && parseNumero(sigma) < 0) {
       return 'σ no puede ser negativo.'
     }
     // Los costos son opcionales, pero se necesitan los dos para calcular el CTT
@@ -136,6 +154,7 @@ function DatosColas({ onCalcular }) {
         tamano_poblacion: tamanoPoblacion ? Number(tamanoPoblacion) : undefined,
         orden_erlang: ordenErlang ? Math.trunc(Number(ordenErlang)) : undefined,
         sigma: sigma ? parseNumero(sigma) : undefined,
+        sigma_llegadas: sigmaLlegadas ? parseNumero(sigmaLlegadas) : undefined,
         tipo_costos: tipoCostos,
         costo_servidor: costoServidor ? parseNumero(costoServidor) : undefined,
         costo_espera: costoEspera ? parseNumero(costoEspera) : undefined,
@@ -199,7 +218,7 @@ function DatosColas({ onCalcular }) {
           />
         </label>
 
-        {(modelo === 'mms' || modelo === 'mds' || modelo === 'meks' || modelo === 'mmsk' || modelo === 'mmsk_ff') && (
+        {CON_S.includes(modelo) && (
           <label className="campo">
             <span><Mate texto="S" /> — número de servidores</span>
             <input type="number" value={servidores} onChange={(e) => setServidores(e.target.value)} />
@@ -220,7 +239,20 @@ function DatosColas({ onCalcular }) {
           </label>
         )}
 
-        {modelo === 'mg1' && (
+        {CON_SIGMA_A.includes(modelo) && (
+          <label className="campo">
+            <span><Mate texto="σₐ" /> — desv. estándar entre llegadas</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={sigmaLlegadas}
+              onChange={(e) => setSigmaLlegadas(e.target.value)}
+              placeholder="ej. 0.5, 1/4 ó 1/2+1/4"
+            />
+          </label>
+        )}
+
+        {CON_SIGMA.includes(modelo) && (
           <label className="campo">
             <span><Mate texto="σ" /> — desv. estándar del servicio</span>
             <input

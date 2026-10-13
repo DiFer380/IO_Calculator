@@ -4,7 +4,7 @@ import { parseNumero } from './ui/Formulario.jsx'
 import Mate from './ui/Mate.jsx'
 import PasosProcedimiento from './ui/PasosProcedimiento.jsx'
 
-const modelosConProbabilidad = new Set(['mm1', 'mms', 'mm1k', 'mmsk', 'mm1k_ff', 'mmsk_ff'])
+const modelosConProbabilidad = new Set(['mm1', 'mms', 'mm1k', 'mmsk', 'mm1k_ff', 'mmsk_ff', 'mmss'])
 
 // El <select> guarda el operador en ASCII ('<=') porque es lo que espera
 // resolverProbabilidad; para mostrarlo se usa el símbolo de verdad.
