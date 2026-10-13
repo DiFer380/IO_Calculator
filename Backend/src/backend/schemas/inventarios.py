@@ -113,7 +113,7 @@ class ItemABC(BaseModel):
 class ABCRequest(BaseInventarios):
     modelo: Literal["abc"]
     items: list[ItemABC] = Field(min_length=1)
-    umbral_a: float = Field(default=80, gt=0, le=100)
+    umbral_a: float = Field(default=75, gt=0, le=100)
     umbral_b: float = Field(default=95, gt=0, le=100)
 
     @model_validator(mode="after")

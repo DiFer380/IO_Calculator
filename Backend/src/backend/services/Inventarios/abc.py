@@ -7,18 +7,24 @@ def resolver(req):
         raise ValueError("El valor total del inventario debe ser mayor que 0")
 
     ordenados = sorted(req.items, key=lambda item: item.demanda * item.costo_unitario, reverse=True)
+    acumulados, acumulado = [], 0.0
+    for item in ordenados:
+        acumulado += item.demanda * item.costo_unitario * 100 / total
+        acumulados.append(acumulado)
+    corte = lambda umbral, desde: min(range(desde, len(acumulados)), key=lambda k: abs(acumulados[k] - umbral))
+    fin_a = corte(req.umbral_a, 0)
+    fin_b = corte(req.umbral_b, fin_a) if fin_a + 1 < len(acumulados) else fin_a
+
     cantidades_zona = {zona: 0 for zona in "ABC"}
     valores_zona = {zona: 0.0 for zona in "ABC"}
-    acumulado, tabla = 0.0, []
-    for item in ordenados:
+    tabla = []
+    for k, item in enumerate(ordenados):
         valor = item.demanda * item.costo_unitario
-        porcentaje = valor * 100 / total
-        acumulado += porcentaje
-        zona = "A" if acumulado <= req.umbral_a + 1e-9 else "B" if acumulado <= req.umbral_b + 1e-9 else "C"
+        zona = "A" if k <= fin_a else "B" if k <= fin_b else "C"
         cantidades_zona[zona] += 1
         valores_zona[zona] += valor
         tabla.append({"nombre": item.nombre, "demanda": item.demanda, "costo_unitario": item.costo_unitario,
-                      "valor_anual": valor, "porcentaje": porcentaje, "acumulado": acumulado, "zona": zona})
+                      "valor_anual": valor, "porcentaje": valor * 100 / total, "acumulado": acumulados[k], "zona": zona})
 
     n_items = len(ordenados)
     resumen_zonas = {
@@ -38,7 +44,7 @@ def resolver(req):
         paso("Valor anual por ítem", "Vi = demanda × costo unitario", valores, total, dec),
         paso("Orden descendente por valor anual", "ordenar Vi de mayor a menor", orden, total, dec),
         paso("Porcentaje y porcentaje acumulado", "%Vi = Vi/valor total × 100", porcentajes, 100, dec),
-        paso("Asignación de zonas ABC", "A hasta umbral_a; B hasta umbral_b; resto C",
+        paso("Asignación de zonas ABC", "cada zona cierra en el acumulado más cercano a su umbral",
              f"umbral_a={fmt(req.umbral_a)}%; umbral_b={fmt(req.umbral_b)}%; {zonas}", total, dec),
     ]
     return redondear({"modelo": "abc", "resultados": {"valor_total": total, "umbral_a": req.umbral_a,
