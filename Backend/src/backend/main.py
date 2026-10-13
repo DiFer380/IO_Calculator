@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from backend.routers import colas, progLineal, inventarios, transportes, markov
+from backend.routers import colas, progLineal, inventarios, transportes, markov, cpm
 
 app = FastAPI(title="Calculag API")
 
@@ -39,3 +39,4 @@ app.include_router(progLineal.router)
 app.include_router(inventarios.router)
 app.include_router(transportes.router)
 app.include_router(markov.router)
+app.include_router(cpm.router)

@@ -18,15 +18,17 @@ import { MdEmojiTransportation } from "react-icons/md";
 import { PiMatrixLogoBold } from "react-icons/pi";
 import { HiMiniQueueList } from "react-icons/hi2";
 import { MdInventory2 } from "react-icons/md";
+import DatosCPM from './DatosCPM.jsx'
+import ResultadoCPM from './ResultadoCPM.jsx'
 
 export const metodos = [
   {
     key: 'cpm-pert',
     nombre: 'CPM - PERT',
     simbolo: FaProjectDiagram,
-    Datos: DatosCPMPERT,
-    Resultado: ResultadoCPMPERT,
-    disponible: false,
+    Datos: DatosCPM,
+    Resultado: ResultadoCPM,
+    disponible: true,
   },
   {
     key: 'prog-lineal',
