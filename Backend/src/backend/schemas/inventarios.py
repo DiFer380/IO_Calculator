@@ -3,6 +3,9 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
+Unidad = Literal["dia", "semana", "quincena", "mes", "anio"]
+
+
 class BaseInventarios(BaseModel):
     model_config = ConfigDict(extra="forbid")
     decimales: int = Field(default=4, ge=0, le=12)
@@ -22,7 +25,6 @@ class CostoAlmacenamientoMixin(BaseModel):
 
     @property
     def costo_almacenamiento(self) -> float:
-        """Devuelve C3 explícito o calcula C3 = i·C1."""
         if self.C3 is not None:
             return self.C3
         return self.i * self.C1
@@ -34,8 +36,8 @@ class EOQRequest(CostoAlmacenamientoMixin, BaseInventarios):
     C2: float = Field(gt=0)
     D: float = Field(gt=0)
     L: float | None = Field(default=None, ge=0)
-    unidad_L: Literal["dia", "semana", "mes", "anio"] | None = None
-    unidad_tiempo: Literal["dia", "semana", "mes", "anio"] | None = None
+    unidad_L: Unidad | None = None
+    unidad_tiempo: Unidad | None = None
 
 
 class EOQFaltantesRequest(BaseInventarios):
@@ -44,7 +46,7 @@ class EOQFaltantesRequest(BaseInventarios):
     C3: float = Field(gt=0)
     C4: float = Field(gt=0)
     D: float = Field(gt=0)
-    unidad_tiempo: Literal["dia", "semana", "mes", "anio"] | None = None
+    unidad_tiempo: Unidad | None = None
 
 
 class EOPRequest(CostoAlmacenamientoMixin, BaseInventarios):
@@ -54,8 +56,8 @@ class EOPRequest(CostoAlmacenamientoMixin, BaseInventarios):
     D: float = Field(gt=0)
     P: float = Field(gt=0)
     L: float | None = Field(default=None, ge=0)
-    unidad_L: Literal["dia", "semana", "mes", "anio"] | None = None
-    unidad_tiempo: Literal["dia", "semana", "mes", "anio"] | None = None
+    unidad_L: Unidad | None = None
+    unidad_tiempo: Unidad | None = None
 
 
 class EOPDeficitRequest(CostoAlmacenamientoMixin, BaseInventarios):
@@ -65,7 +67,7 @@ class EOPDeficitRequest(CostoAlmacenamientoMixin, BaseInventarios):
     C4: float = Field(gt=0)
     D: float = Field(gt=0)
     P: float = Field(gt=0)
-    unidad_tiempo: Literal["dia", "semana", "mes", "anio"] | None = None
+    unidad_tiempo: Unidad | None = None
 
 
 class IntervaloDescuento(BaseModel):
@@ -126,13 +128,25 @@ class ABCRequest(BaseInventarios):
 class ProbabilisticoRequest(BaseInventarios):
     modelo: Literal["probabilistico"]
     D: float = Field(gt=0)
-    L: float = Field(ge=0)
+    L: float | None = Field(default=None, ge=0)
+    mu: float | None = Field(default=None, ge=0)
     sigma: float = Field(ge=0)
     nivel_servicio: float = Field(gt=0, lt=1)
+    Z: float | None = None
     Q0: float | None = Field(default=None, ge=0)
+    C2: float | None = Field(default=None, gt=0)
+    C3: float | None = Field(default=None, gt=0)
     T: float | None = Field(default=None, gt=0)
-    unidad_tiempo: Literal["dia", "semana", "mes", "anio"] | None = None
-    unidad_L: Literal["dia", "semana", "mes", "anio"] | None = None
+    unidad_tiempo: Unidad | None = None
+    unidad_L: Unidad | None = None
+
+    @model_validator(mode="after")
+    def _l_o_mu(self):
+        if self.L is None and self.mu is None:
+            raise ValueError("Indica L o μ (demanda durante el tiempo de entrega)")
+        if self.T is not None and self.L is None:
+            raise ValueError("Con T se requiere L")
+        return self
 
 
 InventariosRequest = Annotated[
@@ -144,6 +158,7 @@ InventariosRequest = Annotated[
 
 class InventariosResponse(BaseModel):
     modelo: str
+    unidad_tiempo: str | None = None
     resultados: dict
     pasos: list[dict]
     tabla: list[dict] | None = None
