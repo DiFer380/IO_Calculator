@@ -6,18 +6,19 @@ const modelos = [
   ['eoq','EOQ sin faltantes'],['eoq_faltantes','EOQ con faltantes'],['eop','Producción sin déficit'],
   ['eop_deficit','Producción con déficit'],['eoq_descuentos','Descuentos por cantidad'],['abc','Clasificación ABC'],['probabilistico','Inventario probabilístico'],
 ]
+const unidades=[['dia','Días'],['semana','Semanas'],['quincena','Quincenas'],['mes','Meses'],['anio','Años']]
 const inicial = () => ({ nombre:'Artículo 1', demanda:'100', costo_unitario:'10' })
 
 function DatosInventarios({ onCalcular }) {
   const [modelo,setModelo]=useState('eoq');
-  const [valores,setValores]=useState({decimales:'2',unidad_tiempo:'anio',unidad_L:'anio',nivel_servicio:'0.95',umbral_a:'80',umbral_b:'95'})
+  const [valores,setValores]=useState({decimales:'2',unidad_tiempo:'anio',unidad_L:'anio',nivel_servicio:'0.95',umbral_a:'75',umbral_b:'95'})
   const [items,setItems]=useState([inicial()]);
   const [rangos,setRangos]=useState([{minimo:'0',maximo:'499',C1:'10'},{minimo:'500',maximo:'999',C1:'9.5'},{minimo:'1000',maximo:'',C1:'9'}])
   const [error,setError]=useState(null);
   const [cargando,setCargando]=useState(false)
   const cambiar=(k,v)=>setValores(x=>({...x,[k]:v}))
   const num=(k)=>parseNumero(valores[k] ?? '')
-  const campos={eoq:['C1','C2','C3','i','D','L'],eoq_faltantes:['C2','C3','C4','D'],eop:['C1','C2','C3','i','D','P','L'],eop_deficit:['C1','C2','C3','i','C4','D','P'],eoq_descuentos:['D','C2','i'],probabilistico:['D','L','sigma','nivel_servicio','Q0','T']}
+  const campos={eoq:['C1','C2','C3','i','D','L'],eoq_faltantes:['C2','C3','C4','D'],eop:['C1','C2','C3','i','D','P','L'],eop_deficit:['C1','C2','C3','i','C4','D','P'],eoq_descuentos:['D','C2','i'],probabilistico:['D','L','mu','sigma','nivel_servicio','Z','T','Q0','C2','C3']}
   
   async function calcular(){
     let payload={modelo,decimales:Number(valores.decimales||4)}
@@ -46,9 +47,9 @@ function DatosInventarios({ onCalcular }) {
       </> : modelo==='eoq_descuentos' ? <>
         {input('D','Demanda D')}{input('C2','Costo de ordenar C2')}{input('i','Tasa anual i')}
         <div className="tabla-inventarios"><strong>Intervalos de compra</strong>{rangos.map((r,i)=><div className="grid-campos" key={i}>{['minimo','maximo','C1'].map(k=><label className="campo" key={k}><span>{k==='C1'?'Costo unitario C1':k==='minimo'?'Mínimo Q':'Máximo Q (vacío = ∞)'}</span><input value={r[k]} onChange={e=>setRangos(a=>a.map((x,j)=>j===i?{...x,[k]:e.target.value}:x))}/></label>)}<button type="button" onClick={()=>setRangos(a=>a.filter((_,j)=>j!==i))} disabled={rangos.length===1}>Quitar</button></div>)}<button type="button" onClick={()=>setRangos(a=>[...a,{minimo:'',maximo:'',C1:''}])}>Añadir intervalo</button></div>
-      </> : (campos[modelo]||[]).filter(k=>k!=='L'||['eoq','eop'].includes(modelo)).map(k=>input(k,({C1:'Costo unitario C1 (requerido si usas i)',C2:'Costo de ordenar C2',C3:`Costo de mantener C3${modelo==='eoq'?' (requerido si no usas i)':' (usa C3 o i)'}`,i:`Tasa de mantenimiento i${modelo==='eoq'?' (opcional si ingresas C3)':' (usa C3 o i)'}`,C4:'Costo de faltante C4',D:'Demanda D',P:'Tasa de producción P',L:`Lead time L${modelo==='eoq'?' (opcional)':''}`,sigma:'Desviación σ',nivel_servicio:'Nivel de servicio (0–1)',Q0:'Lote fijo Q0',T:'Período de σ (opcional)'})[k], k==='nivel_servicio'?'0.95':k==='i'?'ej. 0.2':k==='C3'?'o deja vacío si ingresas i':''))}
-      {['eoq','eop','eoq_faltantes','eop_deficit','probabilistico'].includes(modelo)&&<label className="campo"><span>Unidad temporal de {{eoq:'D y C3',eoq_faltantes:'D, C3 y C4',eop:'D, P y C3',eop_deficit:'D, P, C3 y C4',probabilistico:'D'}[modelo]}</span><select value={valores.unidad_tiempo} onChange={e=>cambiar('unidad_tiempo',e.target.value)}>{[['dia','Días'],['semana','Semanas'],['mes','Meses'],['anio','Años']].map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
-      {(modelo==='eoq'||modelo==='eop'||modelo==='probabilistico')&&<label className="campo"><span>Unidad de L{modelo==='probabilistico'?' y T':''}</span><select value={valores.unidad_L} onChange={e=>cambiar('unidad_L',e.target.value)}>{[['dia','Días'],['semana','Semanas'],['mes','Meses'],['anio','Años']].map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
+      </> : (campos[modelo]||[]).filter(k=>k!=='L'||['eoq','eop','probabilistico'].includes(modelo)).map(k=>input(k,({C1:'Costo unitario C1 (requerido si usas i)',C2:`Costo de ordenar C2${modelo==='probabilistico'?' (opcional, calcula Q)':''}`,C3:`Costo de mantener C3${modelo==='eoq'?' (requerido si no usas i)':modelo==='probabilistico'?' (opcional)':modelo==='eoq_faltantes'?'':' (usa C3 o i)'}`,i:`Tasa de mantenimiento i${modelo==='eoq'?' (opcional si ingresas C3)':' (usa C3 o i)'}`,C4:'Costo de faltante C4',D:'Demanda D',P:'Tasa de producción P',L:`Lead time L${modelo==='probabilistico'?' (o usa μ)':' (opcional)'}`,sigma:'Desviación σ',nivel_servicio:'Nivel de servicio (0–1)',Q0:'Lote Qo (opcional)',T:'Período de σ T (opcional)',mu:'Demanda en el lead time μ (opcional, en vez de D·L)',Z:'Z de tabla (opcional)'})[k], k==='nivel_servicio'?'0.95':k==='i'?'ej. 0.2':k==='C3'&&!['probabilistico','eoq_faltantes'].includes(modelo)?'o deja vacío si ingresas i':''))}
+      {['eoq','eop','eoq_faltantes','eop_deficit','probabilistico'].includes(modelo)&&<label className="campo"><span>Unidad temporal de {{eoq:'D y C3',eoq_faltantes:'D, C3 y C4',eop:'D, P y C3',eop_deficit:'D, P, C3 y C4',probabilistico:'D y C3'}[modelo]}</span><select value={valores.unidad_tiempo} onChange={e=>cambiar('unidad_tiempo',e.target.value)}>{unidades.map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
+      {(modelo==='eoq'||modelo==='eop'||modelo==='probabilistico')&&<label className="campo"><span>Unidad de L{modelo==='probabilistico'?' y T':''}</span><select value={valores.unidad_L} onChange={e=>cambiar('unidad_L',e.target.value)}>{unidades.map(([v,n])=><option value={v} key={v}>{n}</option>)}</select></label>}
       {input('decimales','Decimales de salida')}
     </div><MensajeError mensaje={error}/><BotonCalcular cargando={cargando} onClick={calcular}/>
   </div>
