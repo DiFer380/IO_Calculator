@@ -44,7 +44,7 @@ def resolver(req):
         paso("Costo total", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec),
         paso("Costo total según formulario de clase", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct_clase, dec),
     ])
-    advertencias.append("El formulario de clase escribe C2·Q/D en el costo de ordenar. CT usa C2·D/Q; CT_clase reproduce el formulario.")
+    advertencias.append("El formulario de clase escribe C2·Q/D en el costo de ordenar. CT usa C2·D/Q; el CT de clase reproduce el formulario.")
 
     if req.L is not None:
         L = lead_time(req)

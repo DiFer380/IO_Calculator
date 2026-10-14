@@ -49,7 +49,7 @@ def resolver(req):
         paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv)}", ct, dec),
         paso("Costo total según formulario de clase", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct_clase, dec),
     ])
-    adv = ["El CT del formulario de clase usa C1·Q y factores de tiempo que no corresponden al ciclo. CT usa la fórmula correcta; CT_clase reproduce el formulario."]
+    adv = ["El CT del formulario de clase usa C1·Q y factores de tiempo que no corresponden al ciclo. CT usa la fórmula correcta; el CT de clase reproduce el formulario."]
     return redondear({"modelo": "eop_deficit", "unidad_tiempo": req.unidad_tiempo,
                       "resultados": {"Q": q, "S": s, "faltante_max": s, "N": n, "IM": im, "t1": t1,
                                      "t2": t2, "t3": t3, "t4": t4, "t": t, "Cv": cv, "CT": ct, "CT_clase": ct_clase},

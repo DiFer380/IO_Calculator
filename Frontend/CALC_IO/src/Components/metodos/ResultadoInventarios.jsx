@@ -1,4 +1,5 @@
 import { EstadoVacio } from '../ui/Formulario.jsx'
+import Mate from '../ui/Mate.jsx'
 
 const NOMBRES = {
   eoq: 'EOQ sin faltantes', eoq_faltantes: 'EOQ con faltantes', eop: 'Producción sin déficit',
@@ -7,7 +8,7 @@ const NOMBRES = {
 }
 const UNIDADES = { dia: 'días', semana: 'semanas', quincena: 'quincenas', mes: 'meses', anio: 'años' }
 const ETIQUETAS = {
-  Q: 'Cantidad óptima Q*', N: 'Número de pedidos N', t: 'Tiempo del ciclo t', t1: 't1', t2: 't2', t3: 't3', t4: 't4',
+  Q: 'Cantidad óptima Q*', N: 'Número de pedidos N', t: 'Tiempo del ciclo t', t1: 't₁', t2: 't₂', t3: 't₃', t4: 't₄',
   NR: 'Nivel de reorden NR', CT: 'Costo total CT', CT_clase: 'CT según formulario de clase', Cv: 'Costo variable Cv',
   Cv_clase: 'Cv según formulario de clase', IM: 'Inventario máximo IM', S: 'S*', faltante: 'Faltante máximo',
   faltante_max: 'Faltante máximo', C1: 'Costo unitario C1', Z: 'Valor Z', IS: 'Inventario de seguridad IS',
@@ -115,7 +116,7 @@ function GraficaPareto({ filas, umbrales }) {
 function Tabla({ filas }) {
   if (!filas?.length) return null
   const columnas = Object.keys(filas[0])
-  return <div className="tabla-inventarios"><table><thead><tr>{columnas.map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>{filas.map((fila, i) => <tr key={i}>{columnas.map(k => <td key={k}>{typeof fila[k] === 'number' ? fila[k].toLocaleString('es-GT', { maximumFractionDigits: 8 }) : String(fila[k] ?? '∞')}</td>)}</tr>)}</tbody></table></div>
+  return <div className="tabla-inventarios"><table><thead><tr>{columnas.map(k => <th key={k}><Mate texto={k} /></th>)}</tr></thead><tbody>{filas.map((fila, i) => <tr key={i}>{columnas.map(k => <td key={k}>{typeof fila[k] === 'number' ? fila[k].toLocaleString('es-GT', { maximumFractionDigits: 8 }) : String(fila[k] ?? '∞')}</td>)}</tr>)}</tbody></table></div>
 }
 
 function ResultadoInventarios({ data }) {
@@ -124,14 +125,14 @@ function ResultadoInventarios({ data }) {
   return <div className="resultado-inventarios">
     <h4>{NOMBRES[data.modelo] ?? data.modelo}</h4>
     <dl>{Object.entries(r).filter(([, v]) => typeof v !== 'object').map(([k, v]) => <div className="resultado-inventarios__dato" key={k}>
-      <dt>{ETIQUETAS[k] ?? k}</dt><dd>{num(v, 12)}{TIEMPOS.includes(k) && unidad ? ` ${unidad}` : ''}</dd></div>)}</dl>
+      <dt><Mate texto={ETIQUETAS[k] ?? k} /></dt><dd>{num(v, 12)}{TIEMPOS.includes(k) && unidad ? ` ${unidad}` : ''}</dd></div>)}</dl>
     {r.resumen_zonas && <Tabla filas={Object.entries(r.resumen_zonas).map(([zona, z]) => ({ zona, artículos: z.items, '% artículos': z.porcentaje_items, valor: z.valor, '% valor': z.porcentaje_valor }))} />}
-    {data.advertencias?.length > 0 && <aside className="modelo-info">{data.advertencias.map((a, i) => <p className="modelo-info__texto" key={i}>{a}</p>)}</aside>}
+    {data.advertencias?.length > 0 && <aside className="modelo-info">{data.advertencias.map((a, i) => <p className="modelo-info__texto" key={i}><Mate texto={a} /></p>)}</aside>}
     <GraficaInventario modelo={data.modelo} r={r} unidad={data.unidad_tiempo} />
     <GraficaCosto puntos={data.curva_costo} qOpt={r.Q} />
     {data.modelo === 'abc' && <GraficaPareto filas={data.tabla} umbrales={[r.umbral_a, r.umbral_b]} />}
     <Tabla filas={data.tabla} />
-    {data.pasos?.length > 0 && <section><h4>Procedimiento</h4><ol>{data.pasos.map((p, i) => <li key={i}><strong>{p.titulo}</strong><div>{p.formula}</div><small>{p.sustitucion} = {num(p.valor, 8)}</small></li>)}</ol></section>}
+    {data.pasos?.length > 0 && <section><h4>Procedimiento</h4><ol>{data.pasos.map((p, i) => <li key={i}><strong><Mate texto={p.titulo} /></strong><div><Mate texto={p.formula} grande /></div><small><Mate texto={`${p.sustitucion} = ${p.valor}`} /></small></li>)}</ol></section>}
   </div>
 }
 export default ResultadoInventarios
