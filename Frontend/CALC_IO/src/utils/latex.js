@@ -73,6 +73,7 @@ function esIdentificadorMatematico(base) {
   if (base.length === 1) return true
   if (/^[A-Z][A-Za-z]$/.test(base)) return true   // Lq, Wq, Pn, Cs, PN
   if (/^[A-Z]{2,3}$/.test(base)) return true      // CTS, CTQ, CTT
+  if (/^[A-Z](max|min)$/.test(base)) return true
   return false
 }
 
@@ -81,6 +82,7 @@ function latexDeIdentificador(base, indice) {
   if (indice && /^M[A-Z]$/.test(base)) return `M ${base[1]}_{${indice}}`
   let cuerpo
   if (base.length === 1) cuerpo = base
+  else if (/^[A-Z](max|min)$/.test(base)) cuerpo = `${base[0]}_{\\${base.slice(1)}}`
   else if (indice) cuerpo = `\\mathrm{${base}}`
   else if (/^[A-Z][A-Za-z]$/.test(base)) cuerpo = `${base[0]}_{${base[1]}}`
   else cuerpo = `\\mathrm{${base}}`
@@ -152,6 +154,14 @@ function tokenizar(texto) {
       let latex = GRIEGAS[c] ?? SIMBOLOS_SUELTOS[c]
       if (texto[i] === MACRON) { latex = `\\bar{${latex}}`; i++ }
       empujar({ tipo: 'id', latex })
+      continue
+    }
+
+    if (c === '√') { i++; empujar({ tipo: 'raiz' }); continue }
+
+    if (c === '*' && ['id', 'sub', 'sup'].includes(anterior()?.tipo) && anterior().fin === i) {
+      i++
+      empujar({ tipo: 'sup', latex: '*' })
       continue
     }
 
@@ -252,7 +262,7 @@ function fusionarPalabras(tokens, texto) {
 // Parser
 // --------------------------------------------------------------------------
 
-const INICIOS_DE_ATOMO = new Set(['numero', 'id', 'palabra', 'suma', 'abre', 'llave', 'ldots', 'porcentaje'])
+const INICIOS_DE_ATOMO = new Set(['numero', 'id', 'palabra', 'suma', 'raiz', 'abre', 'llave', 'ldots', 'porcentaje'])
 
 function analizar(tokens) {
   let pos = 0
@@ -317,6 +327,11 @@ function analizar(tokens) {
         let tex = '\\sum' + indices()
         if (esInicioDeAtomo(actual())) tex += ' ' + producto().tex
         return { tex, interior: null }
+      }
+      case 'raiz': {
+        pos++
+        const radicando = potencia()
+        return { tex: `\\sqrt{${radicando.interior ?? radicando.tex}}`, interior: null }
       }
       case 'abre': {
         pos++
@@ -508,7 +523,7 @@ function clasificar(tokens) {
 // "Restricción 1", "(60, 30)"— porque es un dato, no una fórmula, y componerlo
 // con KaTeX solo lo saca de la tipografía de su párrafo.
 const SENALES_DE_NOTACION = [
-  'id', 'suma', 'rel', 'adit', 'mult', 'div', 'entre', 'sup', 'sub', 'ldots',
+  'id', 'suma', 'raiz', 'rel', 'adit', 'mult', 'div', 'entre', 'sup', 'sub', 'ldots',
 ]
 
 function vaciaDeMatematica(tokens) {
