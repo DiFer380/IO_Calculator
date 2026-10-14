@@ -32,7 +32,7 @@ class CostoAlmacenamientoMixin(BaseModel):
 
 class EOQRequest(CostoAlmacenamientoMixin, BaseInventarios):
     modelo: Literal["eoq"]
-    C1: float = Field(gt=0)
+    C1: float = Field(default=0, ge=0)
     C2: float = Field(gt=0)
     D: float = Field(gt=0)
     L: float | None = Field(default=None, ge=0)
@@ -42,6 +42,7 @@ class EOQRequest(CostoAlmacenamientoMixin, BaseInventarios):
 
 class EOQFaltantesRequest(BaseInventarios):
     modelo: Literal["eoq_faltantes"]
+    C1: float = Field(default=0, ge=0)
     C2: float = Field(gt=0)
     C3: float = Field(gt=0)
     C4: float = Field(gt=0)

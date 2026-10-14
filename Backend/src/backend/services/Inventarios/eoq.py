@@ -11,7 +11,7 @@ def resolver(req):
     C3 = costo_mantener(req)
     if req.C3 is None:
         pasos.append(paso_c3(req, C3, dec))
-    validar_positivos(C1=C1, C2=C2, C3=C3, D=D)
+    validar_positivos(C2=C2, C3=C3, D=D)
 
     q = math.sqrt(2 * C2 * D / C3)
     pasos.append(paso("Lote económico", "Q* = √(2·C2·D / C3)",
