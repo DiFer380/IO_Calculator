@@ -1,7 +1,7 @@
 import math
 
 from .comun import (
-    costo_mantener, curva_costo, fmt, lead_time, paso, paso_c3, redondear, validar_positivos,
+    con_dias, costo_mantener, curva_costo, fmt, lead_time, paso, paso_c3, redondear, validar_positivos,
 )
 
 
@@ -47,7 +47,7 @@ def resolver(req):
     advertencias.append("El formulario de clase escribe C2·Q/D en el costo de ordenar. CT usa C2·D/Q; el CT de clase reproduce el formulario.")
 
     if req.L is not None:
-        L = lead_time(req)
+        L = lead_time(req, pasos, dec)
         if L >= t:
             ciclos = math.floor(L / t)
             nr = D * (L - ciclos * t)
@@ -56,7 +56,7 @@ def resolver(req):
         else:
             nr = D * L
             pasos.append(paso("Punto de reorden", "NR = L·D", f"{fmt(L)}·{fmt(D)}", nr, dec))
-        r["NR"] = nr
+        r["L"], r["NR"] = L, nr
 
-    return redondear({"modelo": "eop", "unidad_tiempo": req.unidad_tiempo, "resultados": r, "pasos": pasos,
-                      "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": advertencias}, dec)
+    return redondear(con_dias({"modelo": "eop", "unidad_tiempo": req.unidad_tiempo, "resultados": r, "pasos": pasos,
+                      "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": advertencias}), dec)

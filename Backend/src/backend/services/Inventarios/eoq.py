@@ -1,5 +1,5 @@
 import math
-from .comun import (curva_costo, paso, validar_positivos, redondear,
+from .comun import (con_dias, curva_costo, paso, validar_positivos, redondear,
                     fmt, costo_mantener, paso_c3, lead_time)
 
 
@@ -28,7 +28,7 @@ def resolver(req):
     r = {"Q": q, "N": n, "t": t}
 
     if req.L is not None:
-        L = lead_time(req)
+        L = lead_time(req, pasos, dec)
         if L >= t:
             k = math.floor(L / t)
             nr = D * (L - k * t)
@@ -38,12 +38,12 @@ def resolver(req):
         else:
             nr = D * L
             pasos.append(paso("Punto de reorden", "NR = L·D", f"{fmt(L)}·{fmt(D)}", nr, dec))
-        r["NR"] = nr
+        r["L"], r["NR"] = L, nr
 
     r["CT"] = costos(q)["CT"]
     pasos.append(paso("Costo total", "CT = C1·D + C2·D/Q* + C3·Q*/2",
                       f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + {fmt(C3)}·{fmt(q)}/2",
                       r["CT"], dec))
 
-    return redondear({"modelo": "eoq", "unidad_tiempo": req.unidad_tiempo, "resultados": r, "pasos": pasos,
-                      "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": adv}, dec)
+    return redondear(con_dias({"modelo": "eoq", "unidad_tiempo": req.unidad_tiempo, "resultados": r, "pasos": pasos,
+                      "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": adv}), dec)

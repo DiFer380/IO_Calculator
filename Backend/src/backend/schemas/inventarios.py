@@ -82,11 +82,14 @@ class EOQDescuentosRequest(BaseInventarios):
     modelo: Literal["eoq_descuentos"]
     D: float = Field(gt=0)
     C2: float = Field(gt=0)
-    i: float = Field(gt=0)
+    i: float | None = Field(default=None, gt=0)
+    C3: float | None = Field(default=None, gt=0)
     intervalos: list[IntervaloDescuento] = Field(min_length=1)
 
     @model_validator(mode="after")
     def validar_intervalos(self):
+        if (self.C3 is None) == (self.i is None):
+            raise ValueError("Indica C3 o i (exactamente uno)")
         intervalos = sorted(self.intervalos, key=lambda x: x.minimo)
         if intervalos[0].minimo not in (0, 1):
             raise ValueError("Los intervalos deben iniciar en 0 o 1")
@@ -128,10 +131,11 @@ class ABCRequest(BaseInventarios):
 
 class ProbabilisticoRequest(BaseInventarios):
     modelo: Literal["probabilistico"]
-    D: float = Field(gt=0)
+    D: float | None = Field(default=None, gt=0)
+    consumos: list[float] | None = Field(default=None, min_length=2)
     L: float | None = Field(default=None, ge=0)
     mu: float | None = Field(default=None, ge=0)
-    sigma: float = Field(ge=0)
+    sigma: float | None = Field(default=None, ge=0)
     nivel_servicio: float = Field(gt=0, lt=1)
     Z: float | None = None
     Q0: float | None = Field(default=None, ge=0)
@@ -143,6 +147,8 @@ class ProbabilisticoRequest(BaseInventarios):
 
     @model_validator(mode="after")
     def _l_o_mu(self):
+        if self.consumos is None and (self.D is None or self.sigma is None):
+            raise ValueError("Indica D y σ, o los consumos históricos para calcularlos")
         if self.L is None and self.mu is None:
             raise ValueError("Indica L o μ (demanda durante el tiempo de entrega)")
         if self.T is not None and self.L is None:
@@ -164,4 +170,6 @@ class InventariosResponse(BaseModel):
     pasos: list[dict]
     tabla: list[dict] | None = None
     curva_costo: list[dict] | None = None
+    dias: dict | None = None
+    optimo: int | None = None
     advertencias: list[str] = Field(default_factory=list)

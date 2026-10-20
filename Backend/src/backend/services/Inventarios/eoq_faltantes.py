@@ -1,6 +1,6 @@
 import math
 
-from .comun import curva_costo, fmt, paso, redondear, validar_positivos
+from .comun import con_dias, curva_costo, fmt, paso, redondear, validar_positivos
 
 
 def resolver(req):
@@ -34,8 +34,8 @@ def resolver(req):
     ])
     pasos.append(paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv)}", C1 * D + cv, dec))
     advertencias = ["El formulario de clase aplica C3 al faltante y C4 al inventario en Cv. Cv usa la fórmula correcta; el Cv de clase reproduce el formulario."]
-    return redondear({"modelo": "eoq_faltantes", "unidad_tiempo": req.unidad_tiempo,
+    return redondear(con_dias({"modelo": "eoq_faltantes", "unidad_tiempo": req.unidad_tiempo,
                       "resultados": {"Q": q, "S": s, "IM": s, "faltante": faltante, "N": D / q,
                                      "t": t, "t1": t1, "t2": t2, "Cv": cv, "Cv_clase": cv_clase, "CT": C1 * D + cv},
                       "pasos": pasos, "tabla": None,
-                      "curva_costo": curva_costo(costos, q), "advertencias": advertencias}, dec)
+                      "curva_costo": curva_costo(costos, q), "advertencias": advertencias}), dec)
