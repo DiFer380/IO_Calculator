@@ -1813,12 +1813,20 @@ input[type='number'] {
 .tabla-inventarios table { width: 100%; border-collapse: collapse; }
 .tabla-inventarios th, .tabla-inventarios td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
 .tabla-inventarios > .grid-campos { margin: 10px 0; }
+.campo--ancho { grid-column: 1 / -1; }
 .resultado-inventarios__dato { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .resultado-inventarios__dato dt { font-weight: 600; }
 .resultado-inventarios__dato dd { margin: 0; font-variant-numeric: tabular-nums; }
 .resultado-inventarios ol { padding-left: 24px; }
 .resultado-inventarios li { margin: 10px 0; }
-.resultado-inventarios li small { color: var(--text-muted); }
+.paso-inventario { margin: 0 0 22px !important; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+.paso-inventario__titulo { display: block; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); margin-bottom: 6px; }
+.paso-inventario__formula { margin: 6px 0; overflow-x: auto; overflow-y: hidden; font-size: 1.05rem; }
+.paso-inventario .modelo-info__texto { margin: 8px 0 0; }
+.procedimiento-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 16px; }
+.procedimiento-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.procedimiento-grupo { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-alt); }
+.procedimiento-grupo h5 { margin: 0 0 14px; font-size: 0.95rem; font-weight: 500; }
 
 /* ---------------- CPM / PERT ---------------- */
 
@@ -1837,3 +1845,8 @@ input[type='number'] {
 .red-leyenda--critica { background: var(--critica); }
 .red-cruz { stroke: var(--text-muted); stroke-width: 1.2; }
 .red-cruz-fondo { fill: var(--surface); }
+.glosario summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.glosario dl { margin: 6px 0 0; display: grid; gap: 4px; }
+.glosario dl > div { display: grid; grid-template-columns: minmax(64px, auto) 1fr; gap: 10px; font-size: 12.5px; line-height: 1.4; }
+.glosario dt { font-weight: 600; color: var(--text); }
+.glosario dd { margin: 0; }
