@@ -1,58 +1,97 @@
 import math
 from statistics import NormalDist
 
-from .comun import fmt, lead_time, paso, redondear
+from .comun import con_dias, FACTOR_ANUAL, fmt, lead_time, paso, paso_latex, redondear
 
 
 def resolver(req):
     dec = req.decimales
-    D, sigma = req.D, req.sigma
-    pasos, resultados = [], {}
+    D, sigma, T = req.D, req.sigma, req.T
+    pasos, resultados, tabla, adv = [], {}, None, []
+    f = lambda x: fmt(x, dec)
+
+    # σ y D̄ desde los consumos históricos, con la tabla de la presentación.
+    if req.consumos:
+        xs, n = req.consumos, len(req.consumos)
+        D = sum(xs) / n
+        pasos.append(paso_latex("Demanda promedio por período", "D̄ = ΣD/n", f"{f(sum(xs))}/{n}", D, dec,
+                                r"\bar{D} = \dfrac{\sum D}{n}", rf"\bar{{D}} = \dfrac{{{f(sum(xs))}}}{{{n}}}"))
+        cuadrados = [(x - D) ** 2 for x in xs]
+        tabla = [{"Período": i, "Consumo": x, "D̄": D, "(D − D̄)²": c} for i, (x, c) in enumerate(zip(xs, cuadrados), 1)]
+        tabla.append({"Período": "Suma", "Consumo": sum(xs), "D̄": "", "(D − D̄)²": sum(cuadrados)})
+        sigma = math.sqrt(sum(cuadrados) / (n - 1))
+        pasos.append(paso_latex("Desviación estándar", "σ = √[Σ(D − D̄)²/(n − 1)]",
+                                f"√[{f(sum(cuadrados))}/({n} − 1)]", sigma, dec,
+                                r"\sigma = \sqrt{\dfrac{\sum (D - \bar{D})^2}{n - 1}}",
+                                rf"\sigma = \sqrt{{\dfrac{{{f(sum(cuadrados))}}}{{{n} - 1}}}}"))
+        if req.L is not None:
+            T = T or 1  # σ quedó medida en el mismo período que D
+        resultados["D"], resultados["sigma"] = D, sigma
 
     Q0 = req.Q0
     if Q0 is None and req.C2 is not None and req.C3 is not None:
         Q0 = math.sqrt(2 * req.C2 * D / req.C3)
-        pasos.append(paso("Cantidad óptima de pedido", "Q = √(2·Co·D/Cm)", f"√(2·{fmt(req.C2)}·{fmt(D)}/{fmt(req.C3)})", Q0, dec))
+        pasos.append(paso("Cantidad de pedido", "Qo = √(2·Co·D/Cm)", f"√(2·{f(req.C2)}·{f(D)}/{f(req.C3)})", Q0, dec))
         resultados["Q"] = Q0
+
+    ns = req.nivel_servicio
+    if Q0 is not None:
+        unidad = req.unidad_tiempo or "anio"
+        d_anual = D * FACTOR_ANUAL[unidad]
+        if unidad != "anio":
+            pasos.append(paso("Demanda anual", f"D anual = D·{FACTOR_ANUAL[unidad]}", f"{f(D)}·{FACTOR_ANUAL[unidad]}", d_anual, dec))
+        N = d_anual / Q0
+        F = (1 - ns) * N
+        pasos.extend([
+            paso("Número de pedidos anuales", "N = D/Qo", f"{f(d_anual)}/{f(Q0)}", N, dec),
+            paso("Faltantes de pedidos anuales", "F = (% de faltantes)·N", f"({f((1 - ns) * 100)}%)·{f(N)}", F, dec),
+            paso_latex("Nivel de servicio", "n.s. = (N − F)/N·100%", f"({f(N)} − {f(F)})/{f(N)}·100%", ns * 100, dec,
+                       r"n.s. = \dfrac{N - F}{N} \times 100\%", rf"n.s. = \dfrac{{{f(N)} - {f(F)}}}{{{f(N)}}} \times 100\%"),
+        ])
+        resultados["N"] = N
 
     if req.Z is not None:
         z = req.Z
-        pasos.append(paso("Valor Z (de tabla)", "Z ingresado", fmt(z), z, dec))
+        pasos.append(paso(f"Valor Z de la tabla normal para n.s. = {f(ns * 100)}%", "Z = valor de tabla", "Z", z, dec))
     else:
-        z = NormalDist().inv_cdf(req.nivel_servicio)
-        pasos.append(paso("Valor Z", "Φ⁻¹(nivel de servicio)", fmt(req.nivel_servicio), z, dec))
+        z = NormalDist().inv_cdf(ns)
+        pasos.append(paso(f"Valor Z de la normal para n.s. = {f(ns * 100)}%", "Z = Φ⁻¹(n.s.)", f(ns), z, dec))
     resultados["Z"] = z
 
-    if req.T is not None:
-        stock = z * sigma * math.sqrt(req.L / req.T)
-        pasos.append(paso("Inventario de seguridad", "IS = σ·Z·√(L/T)", f"{fmt(sigma)}·{fmt(z)}·√({fmt(req.L)}/{fmt(req.T)})", stock, dec))
+    L = lead_time(req, pasos, dec) if req.L is not None else None
+    if T is not None:
+        stock = sigma * z * math.sqrt(L / T)
+        pasos.append(paso_latex("Inventario de seguridad I.S. (β)", "β = σ·Z·√(L/T)", f"({f(sigma)})({f(z)})√({f(L)}/{f(T)})", stock, dec,
+                                r"I.S.(\beta) = \sigma Z \sqrt{L/T}", rf"I.S.(\beta) = ({f(sigma)})({f(z)})\sqrt{{{f(L)}/{f(T)}}}"))
     else:
         stock = z * sigma
-        pasos.append(paso("Inventario de seguridad", "IS = Z·σ", f"{fmt(z)}·{fmt(sigma)}", stock, dec))
+        pasos.append(paso("Inventario de seguridad I.S. (β)", "β = Z·σ", f"({f(z)})({f(sigma)})", stock, dec))
     resultados["IS"] = stock
 
     if req.mu is not None:
-        demanda_l = req.mu
-        pr = demanda_l + stock
-        pasos.append(paso("Punto de reorden", "PR = μ + Z·σ", f"{fmt(demanda_l)} + {fmt(stock)}", pr, dec))
+        pr = req.mu + stock
+        pasos.append(paso_latex("Punto de reorden", "PR = μ + Z·σ", f"{f(req.mu)} + {f(stock)}", pr, dec,
+                                r"P.R. = \mu + Z\sigma", rf"P.R. = {f(req.mu)} + {f(stock)}"))
     else:
-        L = lead_time(req)
         pr = D * L + stock
-        pasos.append(paso("Punto de reorden", "PR = D·L + IS", f"{fmt(D)}·{fmt(L)} + {fmt(stock)}", pr, dec))
+        resultados["L"] = L
+        pasos.append(paso_latex("Punto de reorden", "PR = D(L) + β", f"({f(D)})({f(L)}) + {f(stock)}", pr, dec,
+                                r"P.R. = D(L) + \beta", rf"P.R. = ({f(D)})({f(L)}) + {f(stock)}"))
     resultados["PR"] = pr
 
     if req.C3 is not None:
         resultados["costo_IS"] = req.C3 * stock
-        pasos.append(paso("Costo de mantener el inventario de seguridad", "Cm·IS", f"{fmt(req.C3)}·{fmt(stock)}", resultados["costo_IS"], dec))
+        pasos.append(paso("Costo de mantener el inventario de seguridad", "Cm·β", f"({f(req.C3)})({f(stock)})", resultados["costo_IS"], dec))
 
     if Q0 is not None:
         resultados["Ip"] = Q0 / 2 + stock
         resultados["Imax"] = Q0 + stock
         resultados["t"] = Q0 / D
         pasos.extend([
-            paso("Inventario promedio", "Ip = Qo/2 + IS", f"{fmt(Q0)}/2 + {fmt(stock)}", resultados["Ip"], dec),
-            paso("Inventario máximo", "Imax = Qo + IS", f"{fmt(Q0)} + {fmt(stock)}", resultados["Imax"], dec),
-            paso("Tiempo entre pedidos", "t = Qo/D", f"{fmt(Q0)}/{fmt(D)}", resultados["t"], dec),
+            paso("Inventario promedio", "Ip = Qo/2 + β", f"{f(Q0)}/2 + {f(stock)}", resultados["Ip"], dec),
+            paso("Inventario máximo", "Imax = Qo + β", f"{f(Q0)} + {f(stock)}", resultados["Imax"], dec),
+            paso("Tiempo entre pedidos", "t = Qo/D", f"{f(Q0)}/{f(D)}", resultados["t"], dec),
         ])
-    return redondear({"modelo": "probabilistico", "unidad_tiempo": req.unidad_tiempo, "resultados": resultados,
-                      "pasos": pasos, "tabla": None, "curva_costo": None, "advertencias": []}, dec)
+        adv.append(f"Política de inventario: colocar un pedido de {f(Q0)} unidades siempre que la existencia llegue a {f(pr)} unidades.")
+    return redondear(con_dias({"modelo": "probabilistico", "unidad_tiempo": req.unidad_tiempo, "resultados": resultados,
+                      "pasos": pasos, "tabla": tabla, "curva_costo": None, "advertencias": adv}), dec)
