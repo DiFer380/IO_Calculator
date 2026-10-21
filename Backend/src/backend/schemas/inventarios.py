@@ -40,11 +40,10 @@ class EOQRequest(CostoAlmacenamientoMixin, BaseInventarios):
     unidad_tiempo: Unidad | None = None
 
 
-class EOQFaltantesRequest(BaseInventarios):
+class EOQFaltantesRequest(CostoAlmacenamientoMixin, BaseInventarios):
     modelo: Literal["eoq_faltantes"]
     C1: float = Field(default=0, ge=0)
     C2: float = Field(gt=0)
-    C3: float = Field(gt=0)
     C4: float = Field(gt=0)
     D: float = Field(gt=0)
     unidad_tiempo: Unidad | None = None
