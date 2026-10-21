@@ -40,17 +40,18 @@ def resolver(req):
         mantener, falta = C3 * maximo**2 / (2 * Q * f), C4 * deficit**2 / (2 * Q * f)
         return {"CT": C1 * D + ordenar + mantener + falta, "ordenar": ordenar, "mantener": mantener, "faltante": falta}
 
-    c = costos(q)
-    ct, cv = c["CT"], c["ordenar"] + c["mantener"] + c["faltante"]
+    # Clase: compra C1·Q y factor 1/(P·D) + 1/D. Correcta: compra C1·D y costos por ciclo entre t = Q/D.
     k = 1 / (P * D) + 1 / D
-    ct_clase = C1 * q + C2 * D / q + C3 / 2 * im**2 * k + C4 * s**2 / 2 * k
+    cv = C2 * D / q + C3 / 2 * im**2 * k + C4 * s**2 / 2 * k
+    ct, c = C1 * q + cv, costos(q)
+    cv_correcta = c["ordenar"] + c["mantener"] + c["faltante"]
     pasos.extend([
-        paso("Costo variable", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·(1 − D/P))", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv, dec),
-        paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv)}", ct, dec),
-        paso("Costo total según formulario de clase", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct_clase, dec),
+        {**paso("Costo total", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct, dec), "version": "clase"},
+        {**paso("Costo variable", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·(1 − D/P))", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv_correcta, dec), "version": "correcta"},
+        {**paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv_correcta)}", c["CT"], dec), "version": "correcta"},
     ])
-    adv = ["El CT del formulario de clase usa C1·Q y factores de tiempo que no corresponden al ciclo. CT usa la fórmula correcta; el CT de clase reproduce el formulario."]
     return redondear(con_dias({"modelo": "eop_deficit", "unidad_tiempo": req.unidad_tiempo,
                       "resultados": {"Q": q, "S": s, "faltante_max": s, "N": n, "IM": im, "t1": t1,
-                                     "t2": t2, "t3": t3, "t4": t4, "t": t, "Cv": cv, "CT": ct, "CT_clase": ct_clase},
-                      "pasos": pasos, "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": adv}), dec)
+                                     "t2": t2, "t3": t3, "t4": t4, "t": t, "Cv": cv, "CT": ct,
+                                     "Cv_correcta": cv_correcta, "CT_correcta": c["CT"]},
+                      "pasos": pasos, "tabla": None, "curva_costo": curva_costo(costos, q), "advertencias": []}), dec)

@@ -35,16 +35,15 @@ def resolver(req):
         ordenar, mantener = C2 * D / Q, C3 * Q * f / 2
         return {"CT": C1 * D + ordenar + mantener, "ordenar": ordenar, "mantener": mantener}
 
-    c = costos(q)
-    ct, cv = c["CT"], c["ordenar"] + c["mantener"]
-    ct_clase = C1 * D + C2 * q / D + C3 * q / 2 * f
-    r = {"Q": q, "N": n, "IM": im, "t1": t1, "t2": t2, "t": t,
-         "Cv": cv, "CT": ct, "CT_clase": ct_clase}
+    # Clase: el costo de preparar se escribe C2·Q/D. Correcta: corridas al año D/Q por C2.
+    cv = C2 * q / D + C3 * q / 2 * f
+    ct, c = C1 * D + cv, costos(q)
+    r = {"Q": q, "N": n, "IM": im, "t1": t1, "t2": t2, "t": t, "Cv": cv, "CT": ct,
+         "Cv_correcta": c["ordenar"] + c["mantener"], "CT_correcta": c["CT"]}
     pasos.extend([
-        paso("Costo total", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec),
-        paso("Costo total según formulario de clase", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct_clase, dec),
+        {**paso("Costo total", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec), "version": "clase"},
+        {**paso("Costo total", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", c["CT"], dec), "version": "correcta"},
     ])
-    advertencias.append("El formulario de clase escribe C2·Q/D en el costo de ordenar. CT usa C2·D/Q; el CT de clase reproduce el formulario.")
 
     if req.L is not None:
         L = lead_time(req, pasos, dec)

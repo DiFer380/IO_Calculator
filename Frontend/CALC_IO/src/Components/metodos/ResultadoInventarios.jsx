@@ -11,8 +11,9 @@ const NOMBRES = {
 const UNIDADES = { dia: 'días', semana: 'semanas', quincena: 'quincenas', mes: 'meses', anio: 'años' }
 const ETIQUETAS = {
   Q: 'Cantidad óptima Q*', N: 'Número de pedidos N', t: 'Tiempo del ciclo t', t1: 't₁', t2: 't₂', t3: 't₃', t4: 't₄',
-  NR: 'Nivel de reorden NR', CT: 'Costo total CT', CT_clase: 'CT según formulario de clase', Cv: 'Costo variable Cv',
-  Cv_clase: 'Cv según formulario de clase', IM: 'Inventario máximo IM', S: 'S*', faltante: 'Faltante máximo',
+  NR: 'Nivel de reorden NR', CT: 'Costo total CT', Cv: 'Costo variable Cv',
+  CT_correcta: 'Costo total CT', Cv_correcta: 'Costo variable Cv',
+  IM: 'Inventario máximo IM', S: 'S*', faltante: 'Faltante máximo',
   faltante_max: 'Faltante máximo', C1: 'Costo unitario C1', Z: 'Valor Z', IS: 'Inventario de seguridad I.S. (β)',
   PR: 'Punto de reorden PR', Ip: 'Inventario promedio Ip', Imax: 'Inventario máximo Imax',
   costo_IS: 'Costo de mantener β', sigma: 'Desviación estándar σ', D: 'Demanda promedio D̄', L: 'Tiempo de entrega L', valor_total: 'Valor total', umbral_a: 'Umbral A (%)', umbral_b: 'Umbral B (%)',
@@ -20,9 +21,10 @@ const ETIQUETAS = {
 const TIEMPOS = ['t', 't1', 't2', 't3', 't4', 'L']
 const SINGULAR = { dia: 'día', semana: 'semana', quincena: 'quincena', mes: 'mes', anio: 'año' }
 const CANTIDADES = ['Q', 'S', 'IM', 'faltante', 'faltante_max', 'NR', 'IS', 'PR', 'Ip', 'Imax', 'sigma']
-const COSTOS = ['CT', 'CT_clase', 'Cv', 'Cv_clase', 'costo_IS']
+const COSTOS = ['CT', 'Cv', 'costo_IS']
 // Unidad de cada resultado según la unidad de tiempo que eligió el usuario.
 function unidadDe(k, modelo, u) {
+  k = k.replace('_correcta', '')
   const por = SINGULAR[u] ? `/${SINGULAR[u]}` : ''
   if (TIEMPOS.includes(k)) return UNIDADES[u] ?? ''
   if (CANTIDADES.includes(k)) return 'unidades'
@@ -212,15 +214,24 @@ function ProcedimientoDescuentos({ pasos, tabla, optimo, moneda }) {
   </section>
 }
 
+// Donde el formulario de clase difiere del correcto, el backend marca cada costo con su versión.
+const VERSIONES = [['clase', 'Fórmula de clase'], ['correcta', 'Fórmula correcta']]
+
 function ResultadoInventarios({ data }) {
+  const [version, setVersion] = useState('clase')
   if (!data) return <EstadoVacio texto="Ingresa los datos para calcular el modelo de inventarios." />
   const r = data.resultados || {}
   // Descuentos trabaja con i anual, así que todo queda por año.
   const u = data.unidad_tiempo ?? (data.modelo === 'eoq_descuentos' ? 'anio' : null), moneda = data.moneda ?? 'Q'
+  const doble = data.pasos?.some(p => p.version)
+  const versionDe = k => !doble ? null : k.endsWith('_correcta') ? 'correcta' : ['Cv', 'CT'].includes(k) ? 'clase' : null
+  const visible = v => !v || v === version
   const conUnidad = (k, v) => { const [pre, post] = partir(unidadDe(k, data.modelo, u), moneda); return `${pre}${num(v, 12)}${post && ' ' + post}` }
   return <div className="resultado-inventarios">
     <h4>{NOMBRES[data.modelo] ?? data.modelo}</h4>
-    <dl>{Object.entries(r).filter(([, v]) => typeof v !== 'object').map(([k, v]) => <div className="resultado-inventarios__dato" key={k}>
+    {doble && <div className="modo-toggle">{VERSIONES.map(([v, texto]) => <label key={v} className={version === v ? 'activo' : ''}>
+      <input type="radio" name="version-formula" checked={version === v} onChange={() => setVersion(v)} />{texto}</label>)}</div>}
+    <dl>{Object.entries(r).filter(([k, v]) => typeof v !== 'object' && visible(versionDe(k))).map(([k, v]) => <div className="resultado-inventarios__dato" key={k}>
       <dt><Mate texto={ETIQUETAS[k] ?? k} /></dt><dd>{conUnidad(k, v)}{data.dias?.[k] !== undefined ? ` = ${num(data.dias[k], 2)} días` : ''}</dd></div>)}</dl>
     {r.resumen_zonas && <Tabla filas={Object.entries(r.resumen_zonas).map(([zona, z]) => ({ zona, artículos: z.items, '% artículos': z.porcentaje_items, valor: z.valor, '% valor': z.porcentaje_valor }))} />}
     {data.advertencias?.length > 0 && <aside className="modelo-info">{data.advertencias.map((a, i) => <p className="modelo-info__texto" key={i}><Mate texto={a} /></p>)}</aside>}
@@ -229,7 +240,7 @@ function ResultadoInventarios({ data }) {
     {data.modelo === 'abc' && <GraficaPareto filas={data.tabla} umbrales={[r.umbral_a, r.umbral_b]} />}
     <Tabla filas={data.tabla} />
     {data.modelo === 'eoq_descuentos' && data.tabla ? <ProcedimientoDescuentos key={data.tabla.map(f => f.CT).join()} pasos={data.pasos} tabla={data.tabla} optimo={data.optimo ?? 0} moneda={moneda} />
-    : data.pasos?.length > 0 && <section><h4>Procedimiento</h4><ol>{data.pasos.map((p, i) => <Paso p={p} unidad={unidadPaso(p, data.modelo, u)} moneda={moneda} key={i} />)}</ol></section>}
+    : data.pasos?.length > 0 && <section><h4>Procedimiento</h4><ol>{data.pasos.filter(p => visible(p.version)).map((p, i) => <Paso p={p} unidad={unidadPaso(p, data.modelo, u)} moneda={moneda} key={i} />)}</ol></section>}
   </div>
 }
 export default ResultadoInventarios
