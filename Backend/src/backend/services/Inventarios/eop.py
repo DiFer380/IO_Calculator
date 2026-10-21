@@ -41,8 +41,8 @@ def resolver(req):
     r = {"Q": q, "N": n, "IM": im, "t1": t1, "t2": t2, "t": t, "Cv": cv, "CT": ct,
          "Cv_correcta": c["ordenar"] + c["mantener"], "CT_correcta": c["CT"]}
     pasos.extend([
-        {**paso("Costo total", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec), "version": "clase"},
-        {**paso("Costo total", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", c["CT"], dec), "version": "correcta"},
+        {**paso("Costo total (fórmula de clase)", "CT = C1·D + C2·Q*/D + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(q)}/{fmt(D)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", ct, dec), "version": "clase"},
+        {**paso("Costo total (fórmula correcta)", "CT = C1·D + C2·D/Q* + (C3·Q*/2)·(1 − D/P)", f"{fmt(C1)}·{fmt(D)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(q)}/2)·{fmt(f)}", c["CT"], dec), "version": "correcta"},
     ])
 
     if req.L is not None:

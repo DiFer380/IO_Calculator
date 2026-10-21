@@ -46,9 +46,9 @@ def resolver(req):
     ct, c = C1 * q + cv, costos(q)
     cv_correcta = c["ordenar"] + c["mantener"] + c["faltante"]
     pasos.extend([
-        {**paso("Costo total", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct, dec), "version": "clase"},
-        {**paso("Costo variable", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·(1 − D/P))", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv_correcta, dec), "version": "correcta"},
-        {**paso("Costo total", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv_correcta)}", c["CT"], dec), "version": "correcta"},
+        {**paso("Costo total (fórmula de clase)", "CT = C1·Q + C2·D/Q + (C3/2)·IM²·(1/(P·D) + 1/D) + (C4·S²/2)·(1/(P·D) + 1/D)", f"{fmt(C1)}·{fmt(q)} + {fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}/2)·{fmt(im)}²·{fmt(k, 8)} + ({fmt(C4)}·{fmt(s)}²/2)·{fmt(k, 8)}", ct, dec), "version": "clase"},
+        {**paso("Costo variable (fórmula correcta)", "Cv = C2·D/Q + (C3·IM² + C4·S²)/(2·Q·(1 − D/P))", f"{fmt(C2)}·{fmt(D)}/{fmt(q)} + ({fmt(C3)}·{fmt(im)}² + {fmt(C4)}·{fmt(s)}²)/(2·{fmt(q)}·{fmt(f)})", cv_correcta, dec), "version": "correcta"},
+        {**paso("Costo total (fórmula correcta)", "CT = C1·D + Cv", f"{fmt(C1)}·{fmt(D)} + {fmt(cv_correcta)}", c["CT"], dec), "version": "correcta"},
     ])
     return redondear(con_dias({"modelo": "eop_deficit", "unidad_tiempo": req.unidad_tiempo,
                       "resultados": {"Q": q, "S": s, "faltante_max": s, "N": n, "IM": im, "t1": t1,
