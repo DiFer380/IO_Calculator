@@ -7,7 +7,7 @@ from .comun import con_dias, FACTOR_ANUAL, fmt, lead_time, paso, paso_latex, red
 def resolver(req):
     dec = req.decimales
     D, sigma, T = req.D, req.sigma, req.T
-    pasos, resultados, tabla, adv = [], {}, None, []
+    pasos, resultados, tabla = [], {}, None
     f = lambda x: fmt(x, dec)
 
     # σ y D̄ desde los consumos históricos, con la tabla de la presentación.
@@ -93,6 +93,5 @@ def resolver(req):
             paso("Inventario máximo", "Imax = Qo + β", f"{f(Q0)} + {f(stock)}", resultados["Imax"], dec),
             paso("Tiempo entre pedidos", "t = Qo/D", f"{f(Q0)}/{f(D)}", resultados["t"], dec),
         ])
-        adv.append(f"Política de inventario: colocar un pedido de {f(Q0)} unidades siempre que la existencia llegue a {f(pr)} unidades.")
     return redondear(con_dias({"modelo": "probabilistico", "unidad_tiempo": req.unidad_tiempo, "resultados": resultados,
-                      "pasos": pasos, "tabla": tabla, "curva_costo": None, "advertencias": adv}), dec)
+                      "pasos": pasos, "tabla": tabla, "curva_costo": None, "advertencias": []}), dec)
