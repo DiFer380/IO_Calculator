@@ -131,13 +131,13 @@ class ABCRequest(BaseInventarios):
 class ProbabilisticoRequest(BaseInventarios):
     modelo: Literal["probabilistico"]
     D: float | None = Field(default=None, gt=0)
-    consumos: list[float] | None = Field(default=None, min_length=2)
+    consumos: list[Annotated[float, Field(ge=0)]] | None = Field(default=None, min_length=2)
     L: float | None = Field(default=None, ge=0)
     mu: float | None = Field(default=None, ge=0)
     sigma: float | None = Field(default=None, ge=0)
     nivel_servicio: float = Field(gt=0, lt=1)
     Z: float | None = None
-    Q0: float | None = Field(default=None, ge=0)
+    Q0: float | None = Field(default=None, gt=0)
     C2: float | None = Field(default=None, gt=0)
     C3: float | None = Field(default=None, gt=0)
     T: float | None = Field(default=None, gt=0)
@@ -148,6 +148,8 @@ class ProbabilisticoRequest(BaseInventarios):
     def _l_o_mu(self):
         if self.consumos is None and (self.D is None or self.sigma is None):
             raise ValueError("Indica D y σ, o los consumos históricos para calcularlos")
+        if self.consumos is not None and sum(self.consumos) == 0:
+            raise ValueError("Los consumos no pueden ser todos 0")
         if self.L is None and self.mu is None:
             raise ValueError("Indica L o μ (demanda durante el tiempo de entrega)")
         if self.T is not None and self.L is None:
