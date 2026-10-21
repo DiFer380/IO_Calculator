@@ -54,8 +54,9 @@ def resolver(req):
         z = req.Z
         pasos.append(paso(f"Valor Z de la tabla normal para n.s. = {f(ns * 100)}%", "Z = valor de tabla", "Z", z, dec))
     else:
-        z = NormalDist().inv_cdf(ns)
-        pasos.append(paso(f"Valor Z de la normal para n.s. = {f(ns * 100)}%", "Z = Φ⁻¹(n.s.)", f(ns), z, dec))
+        # Como en la tabla: primer Z con 2 decimales cuya área alcanza el n.s. (80% → 0.85, 95% → 1.65).
+        z = math.ceil(round(NormalDist().inv_cdf(ns) * 100, 6)) / 100
+        pasos.append(paso(f"Valor Z de la tabla normal para n.s. = {f(ns * 100)}%", "Φ(Z) ≥ n.s.", f(ns), z, dec))
     resultados["Z"] = z
 
     L = lead_time(req, pasos, dec) if req.L is not None else None
