@@ -47,7 +47,8 @@ def paso_latex(titulo, formula, sustitucion, valor, dec, formula_latex, sustituc
     return p
 
 def fmt(x, dec=4):
-    return f"{x:.{dec}f}".rstrip("0").rstrip(".")
+    s = f"{x:.{dec}f}"
+    return s.rstrip("0").rstrip(".") if "." in s else s
 
 def costo_mantener(req):
     if req.C3 is not None:
