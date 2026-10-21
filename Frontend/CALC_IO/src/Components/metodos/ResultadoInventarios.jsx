@@ -14,10 +14,12 @@ const ETIQUETAS = {
   NR: 'Nivel de reorden NR', CT: 'Costo total CT', Cv: 'Costo variable Cv',
   CT_correcta: 'Costo total CT', Cv_correcta: 'Costo variable Cv',
   IM: 'Inventario máximo IM', S: 'S*', faltante: 'Faltante máximo',
-  faltante_max: 'Faltante máximo', C1: 'Costo unitario C1', Z: 'Valor Z', IS: 'Inventario de seguridad I.S. (β)',
-  PR: 'Punto de reorden PR', Ip: 'Inventario promedio Ip', Imax: 'Inventario máximo Imax',
-  costo_IS: 'Costo de mantener β', sigma: 'Desviación estándar σ', D: 'Demanda promedio D̄', L: 'Tiempo de entrega L', valor_total: 'Valor total', umbral_a: 'Umbral A (%)', umbral_b: 'Umbral B (%)',
+  faltante_max: 'Faltante máximo', C1: 'Costo unitario C1', Z: 'Valor Z', IS: 'Inventario de seguridad B',
+  PR: 'Punto de reorden R', Ip: 'Inventario promedio Ip', Imax: 'Inventario máximo Imax',
+  costo_IS: 'Costo de mantener B', sigma: 'Desviación estándar σ', D: 'Demanda promedio D̄', L: 'Tiempo de entrega L', valor_total: 'Valor total', umbral_a: 'Umbral A (%)', umbral_b: 'Umbral B (%)',
 }
+// Con datos históricos (σ sale de los consumos) se usa la notación de la inga en Manríquez.
+const MANRIQUEZ = { Q: 'Lote Qo', IS: 'Inventario de seguridad I.S. (β)', PR: 'Punto de reorden P.R.', costo_IS: 'Costo de mantener β' }
 const TIEMPOS = ['t', 't1', 't2', 't3', 't4', 'L']
 const SINGULAR = { dia: 'día', semana: 'semana', quincena: 'quincena', mes: 'mes', anio: 'año' }
 const CANTIDADES = ['Q', 'S', 'IM', 'faltante', 'faltante_max', 'NR', 'IS', 'PR', 'Ip', 'Imax', 'sigma']
@@ -29,6 +31,7 @@ function unidadDe(k, modelo, u) {
   if (TIEMPOS.includes(k)) return UNIDADES[u] ?? ''
   if (CANTIDADES.includes(k)) return 'unidades'
   if (k === 'D') return `unidades${por}`
+  if (k === 'N' && modelo === 'probabilistico') return 'pedidos/año'
   if (k === 'N') return `${['eop', 'eop_deficit'].includes(modelo) ? 'corridas' : 'pedidos'}${por}`
   if (COSTOS.includes(k)) return por ? `¤ por ${SINGULAR[u]}` : '¤'
   if (k === 'C1') return '¤ por unidad'
@@ -38,8 +41,8 @@ function unidadDe(k, modelo, u) {
 }
 // En el procedimiento la magnitud sale del lado izquierdo de la fórmula ("Q* = ...").
 const SIMBOLOS = {
-  'Q*': 'Q', Qo: 'Q', "Q'": 'Q', "Q''": 'Q', 'S*': 'S', IM: 'IM', Ip: 'Ip', Imax: 'Imax', NR: 'NR', PR: 'PR', 'β': 'IS', 'σ': 'sigma',
-  N: 'N', t: 't', 't*': 't', t1: 't1', t2: 't2', 't2*': 't2', t3: 't3', t4: 't4', L: 'L', CT: 'CT', Cv: 'Cv', 'Cm·β': 'costo_IS',
+  Q: 'Q', 'Q*': 'Q', Qo: 'Q', "Q'": 'Q', "Q''": 'Q', 'S*': 'S', IM: 'IM', Ip: 'Ip', Imax: 'Imax', NR: 'NR', R: 'PR', 'P.R.': 'PR', B: 'IS', 'β': 'IS', 'σ': 'sigma',
+  N: 'N', t: 't', 't*': 't', t1: 't1', t2: 't2', 't2*': 't2', t3: 't3', t4: 't4', L: 'L', CT: 'CT', Cv: 'Cv', 'Cm·B': 'costo_IS', 'Cm·β': 'costo_IS',
   'arg min CT por intervalo': 'CT', 'D̄': 'D',
 }
 // '¤' al inicio marca dinero: la moneda va como prefijo del valor (Q154,242.64, $85).
@@ -125,7 +128,8 @@ function GraficaInventario({ modelo, r, unidad }) {
   for (let k = 0; k < 3; k++) ciclo.forEach(([x, y]) => pts.push([x + k * T, y]))
   const lineas = [
     ...(modelo === 'eoq' ? [['Q* = Imax', r.Q], ['Q*/2 (promedio)', r.Q / 2]] : []),
-    ['IM', r.IM], ['Imax', r.Imax], ['Ip', r.Ip], ['NR', r.NR], ['PR', r.PR], ['IS', r.IS],
+    ['IM', r.IM], ['Imax', r.Imax], ['Ip', r.Ip], ['NR', r.NR], // Si L > t hay lotes en tránsito: P.R. es posición de inventario y queda sobre la curva de existencias.
+    [r.sigma !== undefined ? 'P.R.' : 'R', r.Imax === undefined || r.PR <= r.Imax ? r.PR : undefined], [r.sigma !== undefined ? 'β' : 'B', r.IS],
     ['Faltante máx.', modelo === 'eoq_faltantes' ? -r.faltante : modelo === 'eop_deficit' ? -r.S : undefined],
   ].filter(([, v]) => v !== undefined && v !== 0)
   // Cada lote llega en k·t; el pedido sale L antes, cuando el inventario baja al nivel de reorden.
@@ -221,6 +225,7 @@ function ResultadoInventarios({ data }) {
   const [version, setVersion] = useState('clase')
   if (!data) return <EstadoVacio texto="Ingresa los datos para calcular el modelo de inventarios." />
   const r = data.resultados || {}
+  const nombres = data.modelo !== 'probabilistico' ? ETIQUETAS : { ...ETIQUETAS, Q: 'Cantidad de pedido Q', ...(r.sigma !== undefined && MANRIQUEZ) }
   // Descuentos trabaja con i anual, así que todo queda por año.
   const u = data.unidad_tiempo ?? (data.modelo === 'eoq_descuentos' ? 'anio' : null), moneda = data.moneda ?? 'Q'
   const doble = data.pasos?.some(p => p.version)
@@ -232,7 +237,7 @@ function ResultadoInventarios({ data }) {
     {doble && <div className="modo-toggle">{VERSIONES.map(([v, texto]) => <label key={v} className={version === v ? 'activo' : ''}>
       <input type="radio" name="version-formula" checked={version === v} onChange={() => setVersion(v)} />{texto}</label>)}</div>}
     <dl>{Object.entries(r).filter(([k, v]) => typeof v !== 'object' && visible(versionDe(k))).map(([k, v]) => <div className="resultado-inventarios__dato" key={k}>
-      <dt><Mate texto={ETIQUETAS[k] ?? k} /></dt><dd>{conUnidad(k, v)}{data.dias?.[k] !== undefined ? ` = ${num(data.dias[k], 2)} días` : ''}</dd></div>)}</dl>
+      <dt><Mate texto={nombres[k] ?? k} /></dt><dd>{conUnidad(k, v)}{data.dias?.[k] !== undefined ? ` = ${num(data.dias[k], 2)} días` : ''}</dd></div>)}</dl>
     {r.resumen_zonas && <Tabla filas={Object.entries(r.resumen_zonas).map(([zona, z]) => ({ zona, artículos: z.items, '% artículos': z.porcentaje_items, valor: z.valor, '% valor': z.porcentaje_valor }))} />}
     {data.advertencias?.length > 0 && <aside className="modelo-info">{data.advertencias.map((a, i) => <p className="modelo-info__texto" key={i}><Mate texto={a} /></p>)}</aside>}
     <GraficaInventario modelo={data.modelo} r={r} unidad={data.unidad_tiempo} />
