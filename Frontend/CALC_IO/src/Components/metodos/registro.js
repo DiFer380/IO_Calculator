@@ -12,14 +12,17 @@ import ResultadoMarkov from './ResultadoMarkov.jsx'
 import DatosInventarios from './DatosInventarios.jsx'
 import ResultadoInventarios from './ResultadoInventarios.jsx'
 
+
 import { FaProjectDiagram } from "react-icons/fa";
 import { GrOptimize } from "react-icons/gr";
 import { MdEmojiTransportation } from "react-icons/md";
 import { PiMatrixLogoBold } from "react-icons/pi";
 import { HiMiniQueueList } from "react-icons/hi2";
 import { MdInventory2 } from "react-icons/md";
+import { CiSearch } from "react-icons/ci";
 import DatosCPM from './DatosCPM.jsx'
 import ResultadoCPM from './ResultadoCPM.jsx'
+import Buscador from '../buscador/Buscador.jsx'
 
 export const metodos = [
   {

@@ -1,0 +1,58 @@
+.chat { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; }
+
+.chat-fab {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: none; cursor: pointer; font-size: 1.3rem; font-weight: 600;
+    background: var(--color-primario, #5b8cff); color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    margin-left: auto; display: block;
+}
+
+.chat-panel {
+    position: absolute; right: 0; bottom: 60px;
+    width: min(380px, calc(100vw - 2.5rem)); height: min(520px, 70vh);
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--fondo-tarjeta, #1e222b);
+    color: var(--texto, #e6e8ee);
+    border: 1px solid var(--borde, #2c313c); border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+.chat-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.7rem 0.9rem; font-weight: 600; font-size: 0.9rem;
+    border-bottom: 1px solid var(--borde, #2c313c);
+}
+.chat-header-acciones { display: flex; gap: 0.5rem; }
+.chat-header button {
+    background: none; border: none; cursor: pointer;
+    color: inherit; opacity: 0.7; font-size: 0.85rem;
+}
+.chat-header button:hover { opacity: 1; }
+
+.chat-mensajes {
+    flex: 1; overflow-y: auto; padding: 0.8rem;
+    display: flex; flex-direction: column; gap: 0.6rem;
+}
+.chat-vacio { opacity: 0.6; font-size: 0.85rem; text-align: center; margin: auto 0.5rem; }
+
+.chat-burbuja { max-width: 88%; padding: 0.55rem 0.75rem; border-radius: 12px; font-size: 0.88rem; line-height: 1.5; }
+.chat-burbuja.usuario { align-self: flex-end; background: var(--color-primario, #5b8cff); color: #fff; }
+.chat-burbuja.asistente { align-self: flex-start; background: var(--fondo-secundario, #2a2f3a); }
+.chat-burbuja.error { color: #ff8a80; }
+.chat-burbuja.pensando { opacity: 0.6; font-style: italic; }
+.chat-burbuja p { margin: 0 0 0.5rem; }
+.chat-burbuja p:last-child { margin-bottom: 0; }
+.chat-burbuja ol, .chat-burbuja ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+.chat-burbuja .katex-display { overflow-x: auto; overflow-y: hidden; margin: 0.4rem 0; }
+
+.chat-form { display: flex; gap: 0.5rem; padding: 0.7rem; border-top: 1px solid var(--borde, #2c313c); }
+.chat-form input {
+    flex: 1; padding: 0.5rem 0.7rem; border-radius: 8px; font-size: 0.88rem;
+    border: 1px solid var(--borde, #2c313c); background: transparent; color: inherit;
+}
+.chat-form button {
+    padding: 0.5rem 0.8rem; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--color-primario, #5b8cff); color: #fff;
+}
+.chat-form button:disabled { opacity: 0.5; cursor: default; }

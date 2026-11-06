@@ -7,6 +7,8 @@ import Resultados from './Components/Resultados.jsx'
 import Equipo from './Components/Equipo.jsx'
 import Footer from './Components/Footer.jsx'
 import { metodos } from './Components/metodos/registro.js'
+import Buscador from './Components/buscador/Buscador.jsx'
+
 
 const CLAVE_TEMA = 'calculag-tema'
 
@@ -230,6 +232,7 @@ function App() {
         </main>
       </div>
 
+      <Buscador />
       <Footer pagina={pagina} />
     </div>
   )
