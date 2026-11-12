@@ -187,10 +187,31 @@ function GraficaPareto({ filas, umbrales }) {
   </div>
 }
 
-function Tabla({ filas }) {
+const celda = v => typeof v === 'number' ? v.toLocaleString('es-GT', { maximumFractionDigits: 8 }) : String(v ?? '∞')
+
+function Tabla({ filas, totales }) {
   if (!filas?.length) return null
   const columnas = Object.keys(filas[0])
-  return <div className="tabla-inventarios"><table><thead><tr>{columnas.map(k => <th key={k}><Mate texto={k} /></th>)}</tr></thead><tbody>{filas.map((fila, i) => <tr key={i}>{columnas.map(k => <td key={k}>{typeof fila[k] === 'number' ? fila[k].toLocaleString('es-GT', { maximumFractionDigits: 8 }) : String(fila[k] ?? '∞')}</td>)}</tr>)}</tbody></table></div>
+  return <div className="tabla-inventarios"><table><thead><tr>{columnas.map(k => <th key={k}><Mate texto={k} /></th>)}</tr></thead><tbody>{filas.map((fila, i) => <tr key={i}>{columnas.map(k => <td key={k}>{celda(fila[k])}</td>)}</tr>)}</tbody>
+    {totales && <tfoot><tr>{columnas.map(k => <td key={k}>{k in totales ? celda(totales[k]) : ''}</td>)}</tr></tfoot>}</table></div>
+}
+
+// Mismo formato que la tabla de la presentación: zona en celdas combinadas y fila de total.
+function TablaABC({ filas, total, moneda }) {
+  const dinero = v => `${moneda} ${v.toLocaleString('es-GT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const pct = v => `${v.toLocaleString('es-GT', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}%`
+  let acumulado = 0
+  return <div className="tabla-inventarios tabla-abc"><table>
+    <thead><tr><th>Código</th><th>Valor total</th><th>% participación</th><th>% acumulado</th><th>Clasificación</th></tr></thead>
+    <tbody>{filas.map((f, i) => {
+      const parte = f.valor_anual * 100 / total
+      acumulado += parte
+      const inicio = i === 0 || filas[i - 1].zona !== f.zona
+      return <tr key={i}><td>{f.nombre}</td><td>{dinero(f.valor_anual)}</td><td>{pct(parte)}</td><td>{pct(acumulado)}</td>
+        {inicio && <td className="tabla-abc__zona" style={{ background: ZONAS[f.zona] }} rowSpan={filas.filter(g => g.zona === f.zona).length}>{f.zona}</td>}</tr>
+    })}</tbody>
+    <tfoot><tr><td /><td>{dinero(total)}</td><td>100%</td><td /><td /></tr></tfoot>
+  </table></div>
 }
 
 function Paso({ p, unidad = '', moneda }) {
@@ -239,12 +260,13 @@ function ResultadoInventarios({ data }) {
       <input type="radio" name="version-formula" checked={version === v} onChange={() => setVersion(v)} />{texto}</label>)}</div>}
     <dl>{Object.entries(r).filter(([k, v]) => typeof v !== 'object' && visible(versionDe(k))).map(([k, v]) => <div className="resultado-inventarios__dato" key={k}>
       <dt><Mate texto={nombres[k] ?? k} /></dt><dd>{conUnidad(k, v)}{data.dias?.[k] !== undefined ? ` = ${num(data.dias[k], 2)} días` : ''}</dd></div>)}</dl>
-    {r.resumen_zonas && <Tabla filas={Object.entries(r.resumen_zonas).map(([zona, z]) => ({ zona, artículos: z.items, '% artículos': z.porcentaje_items, valor: z.valor, '% valor': z.porcentaje_valor }))} />}
+    {r.resumen_zonas && <Tabla filas={Object.entries(r.resumen_zonas).map(([zona, z]) => ({ zona, artículos: z.items, '% artículos': z.porcentaje_items, valor: z.valor, '% valor': z.porcentaje_valor }))}
+      totales={{ zona: 'Total', artículos: data.tabla.length, '% artículos': 100, valor: r.valor_total, '% valor': 100 }} />}
     {data.advertencias?.length > 0 && <aside className="modelo-info">{data.advertencias.map((a, i) => <p className="modelo-info__texto" key={i}><Mate texto={a} /></p>)}</aside>}
     <GraficaInventario modelo={data.modelo} r={r} unidad={data.unidad_tiempo} />
     <GraficaCosto puntos={data.curva_costo} qOpt={r.Q} />
     {data.modelo === 'abc' && <GraficaPareto filas={data.tabla} umbrales={[r.umbral_a, r.umbral_b]} />}
-    <Tabla filas={data.tabla} />
+    {data.modelo === 'abc' ? <TablaABC filas={data.tabla} total={r.valor_total} moneda={moneda} /> : <Tabla filas={data.tabla} />}
     {data.modelo === 'eoq_descuentos' && data.tabla ? <ProcedimientoDescuentos key={data.tabla.map(f => f.CT).join()} pasos={data.pasos} tabla={data.tabla} optimo={data.optimo ?? 0} moneda={moneda} />
     : data.pasos?.length > 0 && <section><h4>Procedimiento</h4><ol>{data.pasos.filter(p => visible(p.version)).map((p, i) => <Paso p={p} unidad={unidadPaso(p, data.modelo, u)} moneda={moneda} key={i} />)}</ol></section>}
   </div>

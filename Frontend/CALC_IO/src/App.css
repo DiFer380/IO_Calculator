@@ -1813,6 +1813,7 @@ input[type='number'] {
 .tabla-inventarios table { width: 100%; border-collapse: collapse; }
 .tabla-inventarios th, .tabla-inventarios td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
 .tabla-inventarios > .grid-campos { margin: 10px 0; }
+.tabla-inventarios tfoot td { font-weight: 600; border-top: 2px solid var(--border); border-bottom: none; }
 .campo--ancho { grid-column: 1 / -1; }
 .resultado-inventarios__dato { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .resultado-inventarios__dato dt { font-weight: 600; }
@@ -1851,3 +1852,6 @@ input[type='number'] {
 .glosario dl > div { display: grid; grid-template-columns: minmax(64px, auto) 1fr; gap: 10px; font-size: 12.5px; line-height: 1.4; }
 .glosario dt { font-weight: 600; color: var(--text); }
 .glosario dd { margin: 0; }
+.tabla-abc th, .tabla-abc td { border: 1px solid var(--border); text-align: right; }
+.tabla-abc th, .tabla-abc td:first-child { text-align: center; }
+.tabla-abc .tabla-abc__zona { text-align: center; vertical-align: middle; font-size: 1.4rem; font-weight: 700; color: #111; }
