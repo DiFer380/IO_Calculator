@@ -1822,6 +1822,7 @@ input[type='number'] {
 .paso-inventario { margin: 0 0 22px !important; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
 .paso-inventario__titulo { display: block; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); margin-bottom: 6px; }
 .paso-inventario__formula { margin: 6px 0; overflow-x: auto; overflow-y: hidden; font-size: 1.05rem; }
+.paso-inventario__lineas { display: grid; gap: 8px; }
 .paso-inventario .modelo-info__texto { margin: 8px 0 0; }
 .procedimiento-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 16px; }
 .procedimiento-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }

@@ -33,19 +33,20 @@ def resolver(req):
         for zona in "ABC"
     }
     dec = req.decimales
-    valores = "; ".join(f"{item.nombre}: {fmt(item.demanda)}·{fmt(item.costo_unitario)}={fmt(item.demanda * item.costo_unitario)}"
-                         for item in req.items)
-    orden = " → ".join(f"{fila['nombre']} ({fmt(fila['valor_anual'])})" for fila in tabla)
-    porcentajes = "; ".join(f"{fila['nombre']}: {fmt(fila['porcentaje'])}% / acum. {fmt(fila['acumulado'])}%"
-                             for fila in tabla)
-    zonas = "; ".join(f"{fila['nombre']}: zona {fila['zona']} (acum. {fmt(fila['acumulado'])}%)"
-                       for fila in tabla)
+    txt = lambda nombre: "\\text{" + "".join("\\" + c if c in "\\{}%&_#$^~" else c for c in str(nombre)) + ":}"
+    pct = lambda x: f"{fmt(x, dec)}\\%"
     pasos = [
-        paso("Valor anual por ítem", "Vi = demanda × costo unitario", valores, total, dec),
-        paso("Orden descendente por valor anual", "ordenar Vi de mayor a menor", orden, total, dec),
-        paso("Porcentaje y porcentaje acumulado", "%Vi = Vi/valor total × 100", porcentajes, 100, dec),
-        paso("Asignación de zonas ABC", "cada zona cierra en el acumulado más cercano a su umbral",
-             f"umbral_a={fmt(req.umbral_a)}%; umbral_b={fmt(req.umbral_b)}%; {zonas}", total, dec),
+        paso("Valor anual por ítem", "Vi = demanda × costo unitario", "", total, dec)
+        | {"lineas": [f"{txt(item.nombre)}\\; V = {fmt(item.demanda)} \\cdot {fmt(item.costo_unitario)} = {fmt(item.demanda * item.costo_unitario, dec)}"
+                      for item in req.items] + [f"V_{{total}} = \\sum V_i = {fmt(total, dec)}"]},
+        paso("Orden descendente por valor anual", "ordenar Vi de mayor a menor", "", total, dec)
+        | {"lineas": [f"{k + 1}.\\; {txt(fila['nombre'])}\\; {fmt(fila['valor_anual'], dec)}" for k, fila in enumerate(tabla)]},
+        paso("Porcentaje y porcentaje acumulado", "%Vi = Vi/valor total × 100", "", 100, dec)
+        | {"lineas": [f"{txt(fila['nombre'])}\\; \\dfrac{{{fmt(fila['valor_anual'], dec)}}}{{{fmt(total, dec)}}} \\cdot 100 = {pct(fila['porcentaje'])}"
+                      f"\\quad \\text{{acum.}} = {pct(fila['acumulado'])}" for fila in tabla]},
+        paso("Asignación de zonas ABC", "cada zona cierra en el % acumulado del valor más cercano a su umbral", "", total, dec)
+        | {"lineas": [f"\\text{{Umbral A}} = {pct(req.umbral_a)},\\quad \\text{{Umbral B}} = {pct(req.umbral_b)}"]
+           + [f"{txt(fila['nombre'])}\\; \\text{{acum.}} = {pct(fila['acumulado'])} \\;\\Rightarrow\\; \\text{{zona {fila['zona']}}}" for fila in tabla]},
     ]
     return redondear({"modelo": "abc", "resultados": {"valor_total": total, "umbral_a": req.umbral_a,
                       "umbral_b": req.umbral_b, "resumen_zonas": resumen_zonas},

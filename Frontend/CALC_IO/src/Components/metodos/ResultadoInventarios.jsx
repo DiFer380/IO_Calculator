@@ -199,7 +199,8 @@ function Paso({ p, unidad = '', moneda }) {
   const sustitucion = p.sustitucion_latex ?? aLatex(p.sustitucion)
   return <li className="paso-inventario"><span className="paso-inventario__titulo"><Mate texto={p.titulo} /></span>
     <div className="paso-inventario__formula">{p.formula_latex ? <Mate latex={p.formula_latex} grande /> : <Mate texto={p.formula} grande />}</div>
-    <div className="paso-inventario__formula">{sustitucion ? <Mate latex={`${sustitucion} = ${valor}`} texto={`${p.sustitucion} = ${pre}${p.valor} ${post}`} grande={Boolean(p.sustitucion_latex)} /> : <Mate texto={`${p.sustitucion} = ${pre}${p.valor} ${post}`} />}</div>
+    {p.lineas ? <div className="paso-inventario__formula paso-inventario__lineas">{p.lineas.map((l, i) => <Mate latex={l} key={i} />)}</div>
+    : <div className="paso-inventario__formula">{sustitucion ? <Mate latex={`${sustitucion} = ${valor}`} texto={`${p.sustitucion} = ${pre}${p.valor} ${post}`} grande={Boolean(p.sustitucion_latex)} /> : <Mate texto={`${p.sustitucion} = ${pre}${p.valor} ${post}`} />}</div>}
     {p.detalle && <p className="modelo-info__texto">{p.detalle}</p>}</li>
 }
 
